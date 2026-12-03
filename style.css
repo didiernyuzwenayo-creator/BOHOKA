@@ -3,3 +3,52 @@
 
 /* BOHOKA homepage: three main actions first */
 .primary-intro{padding:34px 20px 10px}.primary-intro h2{font-size:clamp(26px,4vw,38px)}.primary-cards{padding-top:18px;padding-bottom:45px;grid-template-columns:repeat(3,minmax(0,1fr));}.primary-card{min-height:260px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 10px 28px #21483b0d}.primary-card h3{font-size:22px}.primary-card p{min-height:0;flex:1}.primary-card a{display:inline-block;margin-top:12px;padding:10px 15px;border-radius:24px;background:var(--mint)}.secondary-links{padding:10px 8vw 55px}.secondary-links>h2{text-align:center;font-size:22px;margin-bottom:20px}.secondary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.secondary-grid .card p{min-height:0}@media(max-width:800px){.primary-cards{grid-template-columns:1fr;max-width:620px;margin:auto}.primary-card{min-height:0}.secondary-grid{grid-template-columns:1fr}}
+/* Header and homepage refinement */
+.top{gap:18px;padding:0 clamp(16px,4vw,58px)}
+.top nav{gap:clamp(12px,2vw,25px);margin-left:auto}
+.top nav a{font-weight:600;white-space:nowrap}
+.top nav a:hover{color:var(--green)}
+.top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.top-actions .btn,.top-actions .outline{font:inherit;font-size:13px;font-weight:750;padding:9px 16px;white-space:nowrap}
+.primary-intro{padding:48px 20px 12px}
+.primary-intro h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.03em}
+.primary-cards{padding:22px clamp(20px,7vw,100px) 65px;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.primary-card{position:relative;overflow:hidden;min-height:300px;padding:30px 28px;border:1px solid #e1ebe4;box-shadow:0 12px 32px #173e350d;transition:transform .2s ease,box-shadow .2s ease}
+.primary-card:hover{transform:translateY(-5px);box-shadow:0 18px 42px #173e3518}
+.primary-card:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-58px;top:-60px;background:#ffffff80;pointer-events:none}
+.primary-card .icon{width:54px;height:54px;border-radius:18px;font-size:28px}
+.primary-card h3{font-size:clamp(20px,2vw,25px);line-height:1.25;margin:20px 0 9px}
+.primary-card p{font-size:14px;line-height:1.7;flex:1;min-height:0}
+.primary-card a{align-self:flex-start;margin-top:18px;padding:11px 17px;background:#fff;border:1px solid #dce9e1;border-radius:24px;color:var(--deep)}
+.dating-card{background:linear-gradient(145deg,#f8e9ef,#fff8fa)}
+.story-card{background:linear-gradient(145deg,#e6f2ed,#f9fffb)}
+.advice-card{background:linear-gradient(145deg,#f5efdf,#fffdf6)}
+.secondary-links{padding:20px clamp(20px,7vw,100px) 70px;background:#f4f7f3}
+.secondary-links>h2{font-size:24px;text-align:left;margin:0 0 22px}
+.secondary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.secondary-grid .card{box-shadow:0 8px 24px #173e3508}
+.forms{gap:22px}
+.panel{box-shadow:0 8px 25px #173e3508}
+.panel input:focus,.panel textarea:focus,.panel select:focus,dialog input:focus{outline:3px solid #b9d9cd;border-color:var(--green)}
+.panel select{width:100%;border:1px solid #d8e2dc;border-radius:10px;padding:12px;background:#fff;font:inherit}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:focus-visible,.outline:focus-visible,a:focus-visible,.menu:focus-visible{outline:3px solid #9bc8b8;outline-offset:3px}
+@media(max-width:900px){.top{gap:10px}.top nav{gap:12px}.top nav a{font-size:12px}.top-actions .btn,.top-actions .outline{padding:8px 12px;font-size:12px}}
+@media(max-width:700px){
+ .top{height:70px;padding:0 12px;gap:7px}
+ .top .brand{gap:7px;letter-spacing:.04em;font-size:13px}
+ .top .mark{width:36px;height:36px;border-radius:12px}
+ .top .brand small{font-size:9px}
+ .top nav{display:none;position:absolute;top:70px;left:0;right:0;margin:0;padding:14px 20px 18px;background:#fff;box-shadow:0 12px 20px #173e3518;flex-direction:column;align-items:stretch;gap:0}
+ .top nav.open{display:flex}
+ .top nav a{font-size:14px;padding:10px 5px;border-bottom:1px solid #edf1ed}
+ .top-actions{margin-left:auto;gap:6px}
+ .top-actions .btn,.top-actions .outline{padding:8px 10px;font-size:11px;border-radius:20px}
+ .menu{display:block;font-size:22px;padding:4px 6px}
+ .primary-intro{padding-top:38px}
+ .primary-cards{grid-template-columns:1fr;max-width:620px;margin:0 auto;padding:18px 20px 45px}
+ .primary-card{min-height:0;padding:25px}
+ .secondary-links{padding:28px 20px 50px}
+ .secondary-grid{grid-template-columns:1fr}
+}
+@media(max-width:370px){.top .brand small{display:none}.top-actions .btn,.top-actions .outline{padding:7px 8px;font-size:10px}.top{gap:4px}}
