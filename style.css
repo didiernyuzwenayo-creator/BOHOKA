@@ -69,3 +69,18 @@
  .primary-card p{font-size:15px}
  .primary-card a{font-size:16px;padding:14px 22px}
 }
+
+/* Mobile compatibility and auth dialog usability */
+dialog{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+dialog form{padding-bottom:4px}
+dialog .btn{width:100%;min-height:46px}
+dialog input{min-height:46px;font-size:16px}
+@media(max-width:390px){
+ .top{padding-left:8px;padding-right:8px}
+ .top .brand{font-size:12px;gap:5px}
+ .top .mark{width:32px;height:32px}
+ .top-actions{gap:4px}
+ .top-actions .btn,.top-actions .outline{padding:7px 8px;font-size:10px}
+ .menu{font-size:20px;padding:3px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}

@@ -21,9 +21,10 @@ function refreshAuthButtons(session){
 document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',e=>{
  e.preventDefault();$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
  setAuthMode(b.dataset.authAction);
- $('#authDialog').showModal();
+ openAuthDialog();
 }));
 $('#closeAuth').addEventListener('click',()=>$('#authDialog').close());
+function openAuthDialog(){const d=$('#authDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else{d.setAttribute('open','');d.style.display='block';}}
 function setAuthMode(mode){
  authMode=mode;
  $('#authTitle').textContent=mode==='login'?'Injira kuri BOHOKA':'Fungura konti ya BOHOKA';
@@ -43,7 +44,7 @@ $('#authForm').addEventListener('submit',async e=>{
  try{
   if(!supabase)throw new Error('Serivisi yo gufungura konti ntiri kuboneka ubu. Reba internet wongere ugerageze.');
   const email=$('#authEmail').value.trim().toLowerCase();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('Andika email ikora neza.');
+  if(!email || !email.includes('@') || !email.split('@')[1]?.includes('.') || /\s/.test(email))throw new Error('Andika email ikora neza.');
   const password=$('#authPassword').value;
   if(authMode==='signup'){
    const username=$('#authName').value.trim();
@@ -56,7 +57,7 @@ $('#authForm').addEventListener('submit',async e=>{
    const {error}=await supabase.auth.signInWithPassword({email,password});
    if(error)throw error;$('#authDialog').close();notify('Winjiye muri BOHOKA.');
   }
- }catch(err){const raw=String(err?.message||'');const low=raw.toLowerCase();$('#authMessage').textContent=low.includes('invalid login credentials')?'Email cyangwa ijambo ry’ibanga si byo. Ongera ugerageze.':low.includes('email not confirmed')?'Banza wemeze konti ukoresheje email twakwoherereje.':raw||'Habaye ikibazo. Ongera ugerageze.'}
+ }catch(err){const raw=String(err?.message||'');const low=raw.toLowerCase();$('#authMessage').textContent=low.includes('invalid login credentials')?'Email cyangwa ijambo ry’ibanga si byo. Ongera ugerageze.':low.includes('email not confirmed')?'Banza wemeze konti ukoresheje email twakwoherereje.':low.includes('user already registered')?'Iyi email isanzwe ifite konti. Hitamo Injira cyangwa ukoreshe indi email.':low.includes('failed to fetch')||low.includes('network')?'Internet cyangwa serivisi yo kwinjira ntiboneka. Fungura Chrome, genzura internet wongere ugerageze.':raw||'Habaye ikibazo. Ongera ugerageze.'}
  finally{$('#authSubmit').disabled=false}
 });
 async function loadStories(){const box=$('#storiesList');if(!supabase){box.innerHTML='<p class="muted">Ntitwashoboye guhuza serivisi y’inkuru. Reba internet wongere ugerageze.</p>';return}try{const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at').eq('status','published').order('created_at',{ascending:false}).limit(10);if(error)throw error;box.replaceChildren();if(!data.length){box.innerHTML='<p class="muted">Nta nkuru irashyirwa ahagaragara. Inkuru zizajya zigaragara nyuma yo gusuzumwa.</p>';return}data.forEach(item=>{const el=document.createElement('article');el.className='feed-item';const title=document.createElement('h3');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body;const meta=document.createElement('small');meta.textContent=(item.anonymous?'Byasangiwe mu ibanga':'Inkuru yasangijwe')+' · '+new Date(item.created_at).toLocaleDateString('rw-RW');el.append(title,body,meta);box.append(el)})}catch(e){box.innerHTML='<p class="muted">Inkuru ntizibashije kwerekanwa ubu.</p>'}}
