@@ -11,20 +11,17 @@ document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',e
 let currentSession=null;
 function refreshAuthButtons(session){
  currentSession=session;
- const loginBtn=document.querySelector('[data-auth-action="login"]');
- const signupBtn=document.querySelector('[data-auth-action="signup"]');
- if(loginBtn)loginBtn.textContent=session?'Sohoka':'Injira';
- if(signupBtn)signupBtn.hidden=!!session;
+ // Keep both account actions visible at all times, as requested.
+ const loginBtn=document.querySelector('#nav [data-auth-action="login"]');
+ const signupBtn=document.querySelector('#nav [data-auth-action="signup"]');
+ if(loginBtn){loginBtn.textContent='Injira';loginBtn.hidden=false;}
+ if(signupBtn){signupBtn.textContent='Iyandikishe';signupBtn.hidden=false;}
  document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Iyandikishe');
 }
-document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',async()=>{
+document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',()=>{
  $('#nav').classList.remove('open');
- if(b.dataset.authAction==='login'&&currentSession){
-  const {error}=await supabase.auth.signOut();
-  if(error)notify('Ntibyashobotse gusohoka: '+error.message);else notify('Wasohotse muri BOHOKA.');
-  return;
- }
- setAuthMode(b.dataset.authAction);$('#authDialog').showModal();
+ setAuthMode(b.dataset.authAction);
+ $('#authDialog').showModal();
 }));
 $('#closeAuth').addEventListener('click',()=>$('#authDialog').close());
 let otpPending=false;
