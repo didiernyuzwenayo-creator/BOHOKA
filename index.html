@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#155e55"><meta name="description" content="BOHOKA — Sangiza inkuru yawe, gisha inama, cyangwa ushake umukunzi. Aho umutima uvugira."><meta name="theme-color" content="#155e55"><meta property="og:title" content="BOHOKA — Nturi wenyine"><meta property="og:description" content="Vuga ibikuri ku mutima, ubone ugutega amatwi."><meta property="og:type" content="website">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=11">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=12">
 <title>BOHOKA | Nturi wenyine</title>
 </head>
 <body>
@@ -12,24 +12,37 @@
 
 <section class="intro primary-intro"><p class="eyebrow">BOHOKA — UMWESE AHAWE IKAZE</p><h2>Hitamo icyo ushaka gukora</h2><p class="muted">Hano urisanga, uravuga, ukungurana ibitekerezo, cyangwa ugashaka uwo mwahuza.</p></section>
 <section class="cards primary-cards" id="ahabanza">
-<article class="card primary-card dating-card" id="abakunzi"><div class="icon">♡</div><h3>Shaka umukunzi hano</h3><p>Menya abantu bashaka umubano wubakiye ku kubahana no kumvikana. Iki gice kigenewe abantu bafite imyaka 18 kuzamura.</p><a href="#" data-auth-action="signup">Fungura konti utangire →</a></article>
-<article class="card primary-card story-card" id="inkuru"><div class="icon">♡</div><h3>Dusangize inkuru yawe</h3><p>Ruhura umutima wawe. Sangiza abandi ibikuri ku mutima, ushobora no guhitamo ko inkuru yawe isohoka mu ibanga.</p><a href="#share-story">Sangiza inkuru →</a></article>
-<article class="card primary-card advice-card" id="inama"><div class="icon">☼</div><h3>Gisha inama</h3><p>Vuga ikibazo cyangwa ikikugoye, wungurane ibitekerezo n'abandi kandi wakire inama mu bwubahane.</p><a href="#ask-advice">Baza ikibazo →</a></article>
+<article class="card primary-card dating-card" id="abakunzi"><div class="icon">♡</div><h3>Shaka umukunzi hano</h3><p>Menya abantu bashaka umubano wubakiye ku kubahana no kumvikana. Iki gice kigenewe abantu bafite imyaka 18 kuzamura.</p><a href="#topic-dating" data-topic-open="dating">Injira muri iki gice →</a></article>
+<article class="card primary-card story-card" id="inkuru"><div class="icon">♡</div><h3>Dusangize inkuru yawe</h3><p>Ruhura umutima wawe. Sangiza abandi ibikuri ku mutima, ushobora no guhitamo ko inkuru yawe isohoka mu ibanga.</p><a href="#topic-stories" data-topic-open="stories">Fungura inkuru →</a></article>
+<article class="card primary-card advice-card" id="inama"><div class="icon">☼</div><h3>Gisha inama</h3><p>Vuga ikibazo cyangwa ikikugoye, wungurane ibitekerezo n'abandi kandi wakire inama mu bwubahane.</p><a href="#topic-advice" data-topic-open="advice">Fungura inama →</a></article>
+</section>
+
+<section class="topic-page" id="topic-dating" hidden>
+ <button class="back-topic" type="button" data-topic-back>← Subira ahabanza</button>
+ <div class="topic-heading dating-heading"><p class="eyebrow">TOPIC YA 1</p><h1>Shaka umukunzi hano</h1><p>Iki gice kigenewe abantu bakuru bafite imyaka 18 kuzamura bashaka kumenyana no kubaka umubano wubakiye ku bwubahane.</p></div>
+ <div class="topic-content"><article class="topic-info"><h2>Uko iki gice kizakora</h2><ol><li>Fungura konti ukoresheje email yawe.</li><li>Uzuza umwirondoro utagaragaza amakuru y'ibanga.</li><li>Reba abantu bakuru bashaka kumenyana.</li><li>Ohereza ubutumwa gusa igihe mwembi mubyemeye.</li></ol><p class="safety-note">Umutekano: BOHOKA ntizemera konti z'abatagejeje ku myaka 18. Ntugasangize umuntu ijambo ry'ibanga, amakuru ya banki cyangwa aho utuye mu buryo burambuye.</p><button class="btn" type="button" data-auth-action="signup">Iyandikishe kugira ngo utangire</button><p class="muted">Gushakisha imyirondoro no kuganira biracyategurwa; ntibiratangira gukora muri iyi verisiyo.</p></article></div>
+</section>
+<section class="topic-page" id="topic-stories" hidden>
+ <button class="back-topic" type="button" data-topic-back>← Subira ahabanza</button>
+ <div class="topic-heading story-heading"><p class="eyebrow">TOPIC YA 2</p><h1>Dusangize inkuru yawe</h1><p>Ruhura umutima wawe. Ushobora gusangiza abandi inkuru yawe, cyangwa ugahitamo ko isohoka mu ibanga.</p></div>
+ <div class="topic-content topic-columns"><div class="topic-list"><div><p class="eyebrow">INKURU ZASANGIWE</p><h2>Inkuru z'abandi</h2><div id="storiesList" class="feed-list"><p class="muted">Turimo kuzana inkuru...</p></div></div></div><div class="panel" id="share-story"><p class="eyebrow">SANGIZA ABANDI</p><h2>Andika inkuru yawe</h2><p class="muted">Inkuru izabanza gusuzumwa mbere yo gushyirwa ku rubuga.</p><form data-demo-form><label>Umutwe w'inkuru<input required maxlength="120" placeholder="Andika umutwe..."></label><label>Inkuru yawe<textarea required rows="5" maxlength="5000" placeholder="Andika ibikuri ku mutima..."></textarea></label><label class="check"><input type="checkbox"> Nshaka ko inkuru yanjye isohoka ntagaragaje amazina.</label><button class="btn">Ohereza inkuru</button></form></div></div>
+</section>
+<section class="topic-page" id="topic-advice" hidden>
+ <button class="back-topic" type="button" data-topic-back>← Subira ahabanza</button>
+ <div class="topic-heading advice-heading"><p class="eyebrow">TOPIC YA 3</p><h1>Gisha inama</h1><p>Andika ikibazo cyawe, usobanure uko wiyumva, maze wungurane ibitekerezo n'abandi mu bwubahane.</p></div>
+ <div class="topic-content topic-columns"><div class="topic-list"><div><p class="eyebrow">IBIBAZO N'INAMA</p><h2>Ibibazo byasohotse</h2><div id="questionsList" class="feed-list"><p class="muted">Turimo kuzana ibibazo...</p></div></div></div><div class="panel" id="ask-advice"><p class="eyebrow">UNGURANA IBITEKEREZO</p><h2>Saba inama</h2><form data-demo-form><label>Ikibazo cyawe<input required maxlength="140" placeholder="Andika umutwe w'ikibazo..."></label><label>Sobanura ikibazo<textarea required rows="5" maxlength="5000"></textarea></label><button class="btn">Ohereza ikibazo</button></form></div></div>
 </section>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">AHO UMUTIMA UVUGIRA</p><h1>Nturi wenyine.<br><em>Turagutega amatwi.</em></h1><p>Hano ushobora kuvuga ibikuri ku mutima, gusaba inama, no guhura n'abantu bashobora kukumva.</p><div class="actions"><a class="btn" href="#share-story">Sangira inkuru yawe</a><a class="btn light" href="#ask-advice">Saba inama</a></div><small class="privacy">Wemerewe gusoma inkuru zatangajwe utabanje gufungura konti.</small></div><div class="hero-card"><div class="quote">“</div><p>Hari igihe kuvuga gusa ari intambwe ya mbere yo koroherwa.</p><span>— BOHOKA</span></div></section>
 
-<section class="feed" aria-label="Inkuru n'ibibazo byasohotse">
-  <div><p class="eyebrow">INKURU ZASANGIWE</p><h2>Inkuru z'abandi</h2><div id="storiesList" class="feed-list"><p class="muted">Turimo kuzana inkuru...</p></div></div>
-  <div><p class="eyebrow">IBIBAZO N'INAMA</p><h2>Ibibazo byasohotse</h2><div id="questionsList" class="feed-list"><p class="muted">Turimo kuzana ibibazo...</p></div></div>
-</section>
+
 <section class="secondary-links"><h2>Ibindi ushobora gukora kuri BOHOKA</h2><div class="secondary-grid">
 <article class="card" id="ganira"><div class="icon">☏</div><h3>Ganira nanjye</h3><p>Saba kuganira n'ushinzwe BOHOKA. Igihe cyo guhamagara cyangwa guhura kibanza kumvikana.</p><a href="#contact-owner">Saba kuganira →</a></article>
 <article class="card"><div class="icon">✉</div><h3>Ubutumwa bwihariye</h3><p>Ganira n'abandi banyamuryango mu butumwa bwihariye, wubahiriza umutekano n'amahitamo yabo.</p><a href="#" data-auth-action="login">Injira kugira ngo utangire →</a></article>
 </div></section>
 
 <section class="forms">
-<div class="panel" id="share-story"><p class="eyebrow">SANGIZA ABANDI</p><h2>Andika inkuru yawe</h2><p class="muted">Inkuru izabanza gusuzumwa mbere yo gushyirwa ku rubuga.</p><form data-demo-form><label>Umutwe w'inkuru<input required maxlength="120" placeholder="Andika umutwe..."></label><label>Inkuru yawe<textarea required rows="5" maxlength="5000" placeholder="Andika ibikuri ku mutima..."></textarea></label><label class="check"><input type="checkbox"> Nshaka ko inkuru yanjye isohoka ntagaragaje amazina.</label><button class="btn">Ohereza inkuru</button></form></div>
-<div class="panel" id="ask-advice"><p class="eyebrow">UNGURANA IBITEKEREZO</p><h2>Saba inama</h2><form data-demo-form><label>Ikibazo cyawe<input required maxlength="140" placeholder="Andika umutwe w'ikibazo..."></label><label>Sobanura ikibazo<textarea required rows="5" maxlength="5000"></textarea></label><button class="btn">Ohereza ikibazo</button></form></div>
+
+
 <div class="panel" id="contact-owner"><p class="eyebrow">TURAGANIRE</p><h2>Ganira nanjye</h2><p class="muted">Ohereza ubutumwa bugufi usobanure icyo wifuza kuganiraho. Tuzabanza kumvikana ku gihe n'uburyo bwo kuganira.</p><form id="ownerContactForm"><label>Ubutumwa bwawe<textarea id="ownerMessage" required rows="4" maxlength="2000" placeholder="Andika icyo wifuza kuganiraho..."></textarea></label><label>Uburyo wifuza kuganiramo<select id="ownerMethod" required><option value="message">Ubutumwa bwanditse</option><option value="voice_call">Guhamagarana</option><option value="meeting">Guhura imbonankubone</option></select></label><button class="btn">Ohereza ubusabe</button></form></div>
 </section>
 
@@ -37,5 +50,5 @@
 </main>
 <footer><a class="brand" href="#home"><span class="mark">B</span><span>BOHOKA</span></a><p>Vuga ibikuri ku mutima, ubone ugutega amatwi.</p><small>© <span id="year"></span> BOHOKA</small></footer>
 <dialog id="authDialog"><button class="close" id="closeAuth" aria-label="Funga">×</button><p class="eyebrow">KONTI YAWE</p><h2 id="authTitle">Injira kuri BOHOKA</h2><form id="authForm"><label id="emailWrap">Email<input id="authEmail" type="email" inputmode="email" autocomplete="email" required placeholder="urugero@email.com"></label><label id="nameWrap" hidden>Username<input id="authName" maxlength="30" autocomplete="username" placeholder="Urugero: Amahoro25"></label><label id="passwordWrap">Ijambo ry'ibanga<input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="Nibura inyuguti 8"></label><label class="check"><input id="showPassword" type="checkbox"> Erekana ijambo ry'ibanga</label><button class="btn" id="authSubmit">Injira</button></form><p id="authMessage" class="muted" role="status"></p><button id="authToggle" class="text-btn">Nta konti ufite? Iyandikishe</button></dialog>
-<div id="toast" role="status" aria-live="polite"></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script defer src="app.js?v=11"></script>
+<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=12"></script>
 </body></html>

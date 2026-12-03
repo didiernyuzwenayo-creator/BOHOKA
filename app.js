@@ -1,10 +1,25 @@
+(async function(){
+async function loadSupabaseLibrary(){
+ if(window.supabase?.createClient)return true;
+ const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+ for(const src of urls){
+  try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error('Library load failed'));document.head.appendChild(s);setTimeout(()=>reject(new Error('Library timeout')),12000);});if(window.supabase?.createClient)return true;}catch(_){}
+ }
+ return !!window.supabase?.createClient;
+}
+await loadSupabaseLibrary();
 const createClient=window.supabase?.createClient;
 const SUPABASE_URL='https://zvaphdmxnokzrtvxwoom.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_eoSRwwJiuk-pEwXI2a6n9Q_OG2qDFGw';
 const supabase=createClient?createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+async function authRest(path,payload){const response=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.msg||data.message||data.error_description||data.error||'Serivisi yo kwinjira yanze.');error.status=response.status;error.code=data.code||data.error_code;throw error;}return data;}
 const $=s=>document.querySelector(s);const toast=$('#toast');let timer;let authMode='login';
 function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(timer);timer=setTimeout(()=>toast.style.display='none',5000)}
 $('#year').textContent=new Date().getFullYear();
+document.querySelectorAll('[data-topic-open]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openTopic(link.dataset.topicOpen);}));
+function openTopic(name){document.querySelectorAll('.topic-page').forEach(p=>p.hidden=true);const page=$('#topic-'+name);if(!page)return;document.querySelectorAll('.primary-intro,.primary-cards,.hero,.secondary-links,.forms,.safety').forEach(el=>el.hidden=true);page.hidden=false;history.replaceState(null,'','#topic-'+name);window.scrollTo({top:0,behavior:'smooth'});}
+function closeTopic(){document.querySelectorAll('.topic-page').forEach(p=>p.hidden=true);document.querySelectorAll('.primary-intro,.primary-cards,.hero,.secondary-links,.forms,.safety').forEach(el=>el.hidden=false);history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-topic-back]').forEach(b=>b.addEventListener('click',closeTopic));
 $('#menuBtn').addEventListener('click',()=>{const opened=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(opened));});
 document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');}));
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();setAuthMode('login');$('#authDialog').showModal()}));
@@ -49,15 +64,16 @@ $('#authForm').addEventListener('submit',async e=>{
   if(authMode==='signup'){
    const username=$('#authName').value.trim();
    if(!/^[A-Za-z0-9_.]{3,30}$/.test(username))throw new Error('Username igomba kugira inyuguti cyangwa imibare 3–30; ushobora gukoresha _ na .');
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username,display_name:username},emailRedirectTo:location.origin+location.pathname}});
+   const signupPayload={email,password,options:{data:{username,display_name:username},emailRedirectTo:location.origin+location.pathname}};
+   const {data,error}=supabase?await supabase.auth.signUp(signupPayload):{data:await authRest('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password,data:{username,display_name:username}}),error:null};
    if(error)throw error;
    if(data.session){$('#authDialog').close();notify('Konti yawe yafunguwe neza.');}
    else{$('#authMessage').textContent='Tuguhaye email yo kwemeza konti. Fungura email yawe ukande ku murongo wo kuyemeza, hanyuma ugaruke winjire kuri BOHOKA.';notify('Reba muri email yawe kugira ngo wemeze konti.');}
   }else{
-   const {error}=await supabase.auth.signInWithPassword({email,password});
+   const {error}=supabase?await supabase.auth.signInWithPassword({email,password}):{error:null,...(await authRest('token?grant_type=password',{email,password}))};
    if(error)throw error;$('#authDialog').close();notify('Winjiye muri BOHOKA.');
   }
- }catch(err){const raw=String(err?.message||'');const low=raw.toLowerCase();$('#authMessage').textContent=low.includes('invalid login credentials')?'Email cyangwa ijambo ry’ibanga si byo. Ongera ugerageze.':low.includes('email not confirmed')?'Banza wemeze konti ukoresheje email twakwoherereje.':low.includes('user already registered')?'Iyi email isanzwe ifite konti. Hitamo Injira cyangwa ukoreshe indi email.':low.includes('failed to fetch')||low.includes('network')?'Internet cyangwa serivisi yo kwinjira ntiboneka. Fungura Chrome, genzura internet wongere ugerageze.':raw||'Habaye ikibazo. Ongera ugerageze.'}
+ }catch(err){const raw=String(err?.message||'');const low=raw.toLowerCase();$('#authMessage').textContent=low.includes('invalid login credentials')?'Email cyangwa ijambo ry’ibanga si byo. Ongera ugerageze.':low.includes('email not confirmed')?'Banza wemeze konti ukoresheje email twakwoherereje.':low.includes('user already registered')?'Iyi email isanzwe ifite konti. Hitamo Injira cyangwa ukoreshe indi email.':low.includes('redirect_to')?'Aderesi BOHOKA igarukiraho ntiremererwa muri Supabase. Turimo kuyitunganya; gerageza nyuma.':low.includes('email rate limit')?'BOHOKA yohereje email nyinshi mu gihe gito. Tegereza gato wongere ugerageze.':low.includes('failed to fetch')||low.includes('network')?'Internet cyangwa serivisi yo kwinjira ntiboneka. Fungura Chrome, genzura internet wongere ugerageze.':raw||'Habaye ikibazo. Ongera ugerageze.'}
  finally{$('#authSubmit').disabled=false}
 });
 async function loadStories(){const box=$('#storiesList');if(!supabase){box.innerHTML='<p class="muted">Ntitwashoboye guhuza serivisi y’inkuru. Reba internet wongere ugerageze.</p>';return}try{const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at').eq('status','published').order('created_at',{ascending:false}).limit(10);if(error)throw error;box.replaceChildren();if(!data.length){box.innerHTML='<p class="muted">Nta nkuru irashyirwa ahagaragara. Inkuru zizajya zigaragara nyuma yo gusuzumwa.</p>';return}data.forEach(item=>{const el=document.createElement('article');el.className='feed-item';const title=document.createElement('h3');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body;const meta=document.createElement('small');meta.textContent=(item.anonymous?'Byasangiwe mu ibanga':'Inkuru yasangijwe')+' · '+new Date(item.created_at).toLocaleDateString('rw-RW');el.append(title,body,meta);box.append(el)})}catch(e){box.innerHTML='<p class="muted">Inkuru ntizibashije kwerekanwa ubu.</p>'}}
@@ -69,3 +85,4 @@ submitOwned(document.querySelector('#ownerContactForm'),'owner_contact_requests'
 if(supabase){supabase.auth.onAuthStateChange((_event,session)=>refreshAuthButtons(session));supabase.auth.getSession().then(({data})=>refreshAuthButtons(data.session)).catch(()=>refreshAuthButtons(null));}else{refreshAuthButtons(null);$('#authMessage').textContent='Serivisi yo kwinjira ntiri kuboneka. Reba internet wongere ugerageze.';}
 loadStories();loadQuestions();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
