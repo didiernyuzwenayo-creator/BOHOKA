@@ -12,10 +12,10 @@ document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('c
 $('#closeAuth').addEventListener('click',()=>$('#authDialog').close());
 let otpPending=false;
 function normalizePhone(value){
-  let p=value.replace(/[\\s().-]/g,'');
+  let p=value.replace(/[\s().-]/g,'');
   if(/^0[7][0-9]{8}$/.test(p)) p='+250'+p.slice(1);
   else if(/^2507[0-9]{8}$/.test(p)) p='+'+p;
-  if(!/^\\+[1-9][0-9]{7,14}$/.test(p)) throw new Error('Andika nimero ya telefone neza, urugero +2507XXXXXXXX.');
+  if(!/^\+[1-9][0-9]{7,14}$/.test(p)) throw new Error('Andika nimero ya telefone neza, urugero +2507XXXXXXXX.');
   return p;
 }
 function setAuthMode(mode){
