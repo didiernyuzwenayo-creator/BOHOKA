@@ -18,8 +18,8 @@ function refreshAuthButtons(session){
  if(signupBtn){signupBtn.textContent='Iyandikishe';signupBtn.hidden=false;}
  document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Iyandikishe');
 }
-document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',()=>{
- $('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
+document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',e=>{
+ e.preventDefault();$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
  setAuthMode(b.dataset.authAction);
  $('#authDialog').showModal();
 }));
