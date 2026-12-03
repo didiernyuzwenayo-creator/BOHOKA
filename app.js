@@ -5,21 +5,21 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s);const toast=$('#toast');let timer;let authMode='login';
 function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(timer);timer=setTimeout(()=>toast.style.display='none',5000)}
 $('#year').textContent=new Date().getFullYear();
-$('#menuBtn').addEventListener('click',()=>$('#nav').classList.toggle('open'));
-document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>$('#nav').classList.remove('open')));
+$('#menuBtn').addEventListener('click',()=>{const opened=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(opened));});
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');}));
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();setAuthMode('login');$('#authDialog').showModal()}));
 let currentSession=null;
 function refreshAuthButtons(session){
  currentSession=session;
  // Keep both account actions visible at all times, as requested.
- const loginBtn=document.querySelector('#nav [data-auth-action="login"]');
- const signupBtn=document.querySelector('#nav [data-auth-action="signup"]');
+ const loginBtn=$('#loginTop');
+ const signupBtn=$('#signupTop');
  if(loginBtn){loginBtn.textContent='Injira';loginBtn.hidden=false;}
  if(signupBtn){signupBtn.textContent='Iyandikishe';signupBtn.hidden=false;}
  document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Iyandikishe');
 }
 document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',()=>{
- $('#nav').classList.remove('open');
+ $('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
  setAuthMode(b.dataset.authAction);
  $('#authDialog').showModal();
 }));
