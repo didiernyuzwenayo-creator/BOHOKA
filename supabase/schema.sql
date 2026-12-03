@@ -38,3 +38,16 @@ create policy "sender inserts message" on public.private_messages for insert to 
 create policy "users create reports" on public.user_reports for insert to authenticated with check(reporter_id=(select auth.uid()));
 create policy "reporters read own reports" on public.user_reports for select to authenticated using(reporter_id=(select auth.uid()));
 -- IMPORTANT: implement trusted server-side moderation/admin access and enforce dating age >=18 server-side before launch.
+
+-- Explicit least-privilege Data API grants (required for new projects).
+grant select on public.stories to anon;
+grant select, insert on public.stories to authenticated;
+grant select on public.advice_questions to anon;
+grant select, insert on public.advice_questions to authenticated;
+grant select on public.advice_replies to anon;
+grant select, insert on public.advice_replies to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert on public.owner_contact_requests to authenticated;
+grant select, insert, update on public.dating_profiles to authenticated;
+grant select, insert on public.private_messages to authenticated;
+grant select, insert on public.user_reports to authenticated;
