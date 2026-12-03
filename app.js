@@ -44,7 +44,7 @@ function setAuthMode(mode){
  authMode=mode;
  $('#authTitle').textContent=mode==='login'?'Injira kuri BOHOKA':'Fungura konti ya BOHOKA';
  $('#authSubmit').textContent=mode==='login'?'Injira':'Iyandikishe';
- $('#nameWrap').hidden=mode!=='signup';$('#authName').required=mode==='signup';
+ $('#nameWrap').hidden=mode!=='signup';$('#authName').required=mode==='signup';$('#ageWrap').hidden=mode!=='signup';$('#authAge').required=mode==='signup';
  $('#emailWrap').hidden=false;$('#authEmail').required=true;
  $('#passwordWrap').hidden=false;$('#authPassword').required=true;
  $('#showPassword').closest('label').hidden=false;
@@ -64,8 +64,9 @@ $('#authForm').addEventListener('submit',async e=>{
   if(authMode==='signup'){
    const username=$('#authName').value.trim();
    if(!/^[A-Za-z0-9_.]{3,30}$/.test(username))throw new Error('Username igomba kugira inyuguti cyangwa imibare 3–30; ushobora gukoresha _ na .');
-   const signupPayload={email,password,options:{data:{username,display_name:username},emailRedirectTo:location.origin+location.pathname}};
-   const {data,error}=supabase?await supabase.auth.signUp(signupPayload):{data:await authRest('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password,data:{username,display_name:username}}),error:null};
+   const age=Number($('#authAge').value);if(!Number.isInteger(age)||age<13||age>100)throw new Error('Hitamo imyaka iri hagati ya 13 na 100.');
+   const signupPayload={email,password,options:{data:{username,display_name:username,age},emailRedirectTo:location.origin+location.pathname}};
+   const {data,error}=supabase?await supabase.auth.signUp(signupPayload):{data:await authRest('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password,data:{username,display_name:username,age}}),error:null};
    if(error)throw error;
    if(data.session){$('#authDialog').close();notify('Konti yawe yafunguwe neza.');}
    else{$('#authMessage').textContent='Tuguhaye email yo kwemeza konti. Fungura email yawe ukande ku murongo wo kuyemeza, hanyuma ugaruke winjire kuri BOHOKA.';notify('Reba muri email yawe kugira ngo wemeze konti.');}
