@@ -8,7 +8,24 @@ $('#year').textContent=new Date().getFullYear();
 $('#menuBtn').addEventListener('click',()=>$('#nav').classList.toggle('open'));
 document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>$('#nav').classList.remove('open')));
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();setAuthMode('login');$('#authDialog').showModal()}));
-document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',()=>{setAuthMode(b.dataset.authAction);$('#authDialog').showModal();$('#nav').classList.remove('open')}));
+let currentSession=null;
+function refreshAuthButtons(session){
+ currentSession=session;
+ const loginBtn=document.querySelector('[data-auth-action="login"]');
+ const signupBtn=document.querySelector('[data-auth-action="signup"]');
+ if(loginBtn)loginBtn.textContent=session?'Sohoka':'Injira';
+ if(signupBtn)signupBtn.hidden=!!session;
+ document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Iyandikishe');
+}
+document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',async()=>{
+ $('#nav').classList.remove('open');
+ if(b.dataset.authAction==='login'&&currentSession){
+  const {error}=await supabase.auth.signOut();
+  if(error)notify('Ntibyashobotse gusohoka: '+error.message);else notify('Wasohotse muri BOHOKA.');
+  return;
+ }
+ setAuthMode(b.dataset.authAction);$('#authDialog').showModal();
+}));
 $('#closeAuth').addEventListener('click',()=>$('#authDialog').close());
 let otpPending=false;
 function normalizePhone(value){
@@ -65,6 +82,7 @@ async function submitOwned(form,table,fields){form.addEventListener('submit',asy
 submitOwned(document.querySelector('#share-story form'),'stories',()=>({title:document.querySelector('#share-story input').value.trim(),body:document.querySelector('#share-story textarea').value.trim(),anonymous:document.querySelector('#share-story input[type=checkbox]').checked}));
 submitOwned(document.querySelector('#ask-advice form'),'advice_questions',()=>({title:document.querySelector('#ask-advice input').value.trim(),body:document.querySelector('#ask-advice textarea').value.trim()}));
 submitOwned(document.querySelector('#ownerContactForm'),'owner_contact_requests',()=>({message:$('#ownerMessage').value.trim(),preferred_method:$('#ownerMethod').value}));
-supabase.auth.onAuthStateChange((_event,session)=>{document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Injira');});
+supabase.auth.onAuthStateChange((_event,session)=>refreshAuthButtons(session));
+supabase.auth.getSession().then(({data})=>refreshAuthButtons(data.session));
 loadStories();loadQuestions();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
