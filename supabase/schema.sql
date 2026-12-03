@@ -51,3 +51,28 @@ grant select, insert on public.owner_contact_requests to authenticated;
 grant select, insert, update on public.dating_profiles to authenticated;
 grant select, insert on public.private_messages to authenticated;
 grant select, insert on public.user_reports to authenticated;
+
+-- Dating profile access requires a birth date showing the user is at least 18.
+drop policy if exists "users create own dating profile" on public.dating_profiles;
+drop policy if exists "users update own dating profile" on public.dating_profiles;
+create policy "adults create own dating profile" on public.dating_profiles
+for insert to authenticated
+with check (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid())
+      and p.birth_date <= (current_date - interval '18 years')::date
+  )
+);
+create policy "adults update own dating profile" on public.dating_profiles
+for update to authenticated
+using (user_id = (select auth.uid()))
+with check (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid())
+      and p.birth_date <= (current_date - interval '18 years')::date
+  )
+);
