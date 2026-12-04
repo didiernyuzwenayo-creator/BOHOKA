@@ -1,1 +1,20 @@
-{"name":"BOHOKA","short_name":"BOHOKA","description":"Vuga ibikuri ku mutima, ubone ugutega amatwi.","start_url":"./","scope":"./","display":"standalone","background_color":"#fbf8f1","theme_color":"#155e55","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "BOHOKA",
+  "short_name": "BOHOKA",
+  "description": "Vuga ibikuri ku mutima, ubone ugutega amatwi.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fbf8f1",
+  "theme_color": "#155e55",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any 192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
