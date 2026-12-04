@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#155e55"><meta name="description" content="BOHOKA — Sangiza inkuru yawe, gisha inama, cyangwa ushake umukunzi. Aho umutima uvugira."><meta name="theme-color" content="#155e55"><meta property="og:title" content="BOHOKA — Nturi wenyine"><meta property="og:description" content="Vuga ibikuri ku mutima, ubone ugutega amatwi."><meta property="og:type" content="website">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=35">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=37">
 <title>BOHOKA | Nturi wenyine</title>
 </head>
 <body>
@@ -54,6 +54,11 @@
 <section class="topic-page" id="topic-dating" hidden>
  <button class="back-topic" type="button" data-topic-back>← Subira ahabanza</button>
  <div class="topic-heading dating-heading"><p class="eyebrow">TOPIC YA 1</p><h1>Shaka umukunzi hano</h1><p>Iki gice kigenewe abantu bakuru bafite imyaka 18 kuzamura bashaka kumenyana no kubaka umubano wubakiye ku bwubahane.</p></div>
+ <section class="dating-age-gate" id="datingAgeGate" hidden>
+  <div class="age-gate-icon">18+</div><div><h2>Kwemeza ko ufite imyaka 18 kuzamura</h2><p>Andika itariki wavukiyeho kugira ngo ufungurirwe igice cyo gushaka umukunzi. Aya makuru abikwa mu ibanga.</p>
+   <form id="datingAgeForm"><label for="datingBirthDate">Itariki wavukiyeho</label><input id="datingBirthDate" type="date" required><button class="btn" type="submit">Emeza imyaka yanjye</button></form>
+  </div>
+ </section>
  <div class="dating-options" id="datingOptions">
   <button class="dating-option-card" type="button" data-dating-form="own"><span>👤</span><b>Umwirondoro wawe</b><small>Andika amakuru akuranga n'ibyo ukunda.</small></button>
   <button class="dating-option-card" type="button" data-dating-form="wanted"><span>♥</span><b>Umwirondoro w'uwo ushaka</b><small>Sobanura umuntu wifuza ko mwamenyana.</small></button>
@@ -186,5 +191,5 @@
 })();
 </script>
 
-<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=35"></script>
+<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=37"></script>
 </body></html>
