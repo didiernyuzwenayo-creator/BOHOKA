@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#155e55"><meta name="description" content="BOHOKA — Sangiza inkuru yawe, gisha inama, cyangwa ushake umukunzi. Aho umutima uvugira."><meta name="theme-color" content="#155e55"><meta property="og:title" content="BOHOKA — Nturi wenyine"><meta property="og:description" content="Vuga ibikuri ku mutima, ubone ugutega amatwi."><meta property="og:type" content="website">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=20">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=21">
 <title>BOHOKA | Nturi wenyine</title>
 </head>
 <body>
 <header class="top">
  <a class="brand" href="#home" aria-label="BOHOKA ahabanza"><span class="mark">B</span></a>
- <button class="icon-btn search-btn" type="button" aria-label="Shakisha" title="Shakisha">⌕</button>
+ <button class="icon-btn search-btn" type="button" aria-label="Shakisha" title="Shakisha"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button>
  <nav id="nav" aria-label="Imiyoboro"><a href="#ahabanza">Ahabanza</a><a href="#topic-stories" data-topic-open="stories">Inkuru</a><a href="#topic-advice" data-topic-open="advice">Inama</a><a href="#ganira">Ganira nanjye</a></nav>
  <div class="top-actions">
-  <button class="icon-btn" id="appsMenuBtn" type="button" aria-label="Menu" title="Menu" aria-expanded="false">▦</button>
-  <button class="icon-btn" id="messagesBtn" type="button" aria-label="Ubutumwa" title="Ubutumwa">◉<span class="button-badge" id="messageBadge" hidden></span></button>
-  <button class="icon-btn notification-btn" id="notificationsBtn" type="button" aria-label="Imenyesha" title="Imenyesha">♧<span class="button-badge" id="notificationBadge" hidden></span></button>
+  <button class="icon-btn" id="appsMenuBtn" type="button" aria-label="Menu" title="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/><rect x="17" y="10" width="4" height="5" rx="1"/><rect x="3" y="17" width="5" height="4" rx="1"/><rect x="10" y="17" width="5" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/></svg></button>
+  <button class="icon-btn" id="messagesBtn" type="button" aria-label="Ubutumwa" title="Ubutumwa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3 21l1.8-5.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span class="button-badge" id="messageBadge" hidden></span></button>
+  <button class="icon-btn notification-btn" id="notificationsBtn" type="button" aria-label="Imenyesha" title="Imenyesha"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="button-badge" id="notificationBadge" hidden></span></button>
   <button class="profile-chip" id="profileBtn" type="button" aria-label="Umwirondoro">B<span>⌄</span></button>
   <button class="outline" id="loginTop" type="button" data-auth-action="login">Injira</button>
   <button class="btn" id="signupTop" type="button" data-auth-action="signup">Iyandikishe</button>
@@ -24,9 +24,9 @@
 <div class="social-quickbar">
  <div class="quick-avatar">B</div>
  <button class="quick-prompt" id="quickPrompt" type="button">Ni iki kiri ku mutima wawe?</button>
- <button class="media-shortcut video-shortcut" type="button" aria-label="Video">▣</button>
- <button class="media-shortcut photo-shortcut" type="button" aria-label="Ifoto">▧</button>
- <button class="media-shortcut story-shortcut" type="button" aria-label="Inkuru">▶</button>
+ <button class="media-shortcut video-shortcut" type="button" aria-label="Video" title="Shyiraho video"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
+ <button class="media-shortcut photo-shortcut" type="button" aria-label="Ifoto" title="Shyiraho ifoto"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 19"/></svg></button>
+ <button class="media-shortcut story-shortcut" type="button" aria-label="Video ngufi" title="Video ngufi"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg></button>
 </div>
 <main id="home">
 <section class="social-home" id="socialHome">
@@ -108,5 +108,5 @@
  <button class="btn logout-btn" id="logoutBtn" type="button">Sohoka muri konti</button>
 </dialog>
 
-<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=20"></script>
+<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=21"></script>
 </body></html>
