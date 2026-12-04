@@ -29,11 +29,12 @@ document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',e
 let currentSession=null;
 function refreshAuthButtons(session){
  currentSession=session;
- // Keep both account actions visible at all times, as requested.
+ // Once signed in, remove sign-in/sign-up prompts from the page.
  const loginBtn=$('#loginTop');
  const signupBtn=$('#signupTop');
- if(loginBtn){loginBtn.textContent='Injira';loginBtn.hidden=false;}
- if(signupBtn){signupBtn.textContent='Iyandikishe';signupBtn.hidden=false;}
+ if(loginBtn)loginBtn.hidden=!!session;
+ if(signupBtn)signupBtn.hidden=!!session;
+ document.querySelectorAll('[data-auth-action]').forEach(btn=>{btn.hidden=!!session;});
  document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Iyandikishe');
 }
 document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',e=>{
@@ -45,6 +46,8 @@ $('#closeAuth').addEventListener('click',()=>$('#authDialog').close());
 function openAuthDialog(){const d=$('#authDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else{d.setAttribute('open','');d.style.display='block';}}
 function setAuthMode(mode){
  authMode=mode;
+ $('#authForm').hidden=false;
+ $('#authToggle').hidden=false;
  $('#authTitle').textContent=mode==='login'?'Injira kuri BOHOKA':'Fungura konti ya BOHOKA';
  $('#authSubmit').textContent=mode==='login'?'Injira':'Iyandikishe';
  $('#nameWrap').hidden=mode!=='signup';$('#authName').required=mode==='signup';$('#ageWrap').hidden=mode!=='signup';$('#authAge').required=mode==='signup';
@@ -73,7 +76,7 @@ $('#authForm').addEventListener('submit',async e=>{
    const {data,error}=supabase?await supabase.auth.signUp(signupPayload):{data:await authRest('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password,data:{username,display_name:username,age}}),error:null};
    if(error)throw error;
    if(data.session){$('#authDialog').close();notify('Konti yawe yafunguwe neza.');}
-   else{$('#authMessage').textContent='Tuguhaye email yo kwemeza konti. Fungura email yawe ukande ku murongo wo kuyemeza, hanyuma ugaruke winjire kuri BOHOKA.';notify('Reba muri email yawe kugira ngo wemeze konti.');}
+   else{$('#authForm').hidden=true;$('#authToggle').hidden=true;$('#authTitle').textContent='Emeza email yawe';$('#authMessage').textContent='Kwiyandikisha byakiriwe neza. Twohereje email yo kwemeza konti yawe. Fungura email yawe, ukande ku murongo wo kwemeza, hanyuma ugaruke kuri BOHOKA winjire. Nta kindi usabwa hano.';notify('Reba muri email yawe kugira ngo wemeze konti.');}
   }else{
    const {error}=supabase?await supabase.auth.signInWithPassword({email,password}):{error:null,...(await authRest('token?grant_type=password',{email,password}))};
    if(error)throw error;$('#authDialog').close();notify('Winjiye muri BOHOKA.');
