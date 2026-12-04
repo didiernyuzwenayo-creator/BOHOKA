@@ -1,5 +1,5 @@
-const CACHE='bohoka-static-v27';
-const ASSETS=['./','./index.html','./style.css?v=27','./app.js?v=27','./manifest.json','./icon.svg'];
+const CACHE='bohoka-static-v28';
+const ASSETS=['./','./index.html','./style.css?v=28','./app.js?v=28','./manifest.json','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).catch(()=>{}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('bohoka-static-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
