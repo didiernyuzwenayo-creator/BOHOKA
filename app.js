@@ -353,5 +353,39 @@ document.querySelector('.search-btn').addEventListener('click',()=>{const term=w
 
 supabaseReady.then(client=>{if(client){client.auth.onAuthStateChange((_event,session)=>refreshAuthButtons(session));client.auth.getSession().then(({data})=>refreshAuthButtons(data.session)).catch(()=>refreshAuthButtons(null));}else{refreshAuthButtons(null);$('#authMessage').textContent='Serivisi yo kwinjira ntiri kuboneka. Reba internet wongere ugerageze.';}});
 loadStories();loadQuestions();loadSocialFeed();
+
+const installAppButton=$('#installAppBtn');
+let deferredInstallPrompt=null;
+const isIOSDevice=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandaloneApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(installAppButton){
+ if(isStandaloneApp)installAppButton.hidden=true;
+ installAppButton.addEventListener('click',async()=>{
+  if(isStandaloneApp){notify('BOHOKA yamaze gushyirwa muri telefoni yawe.');return;}
+  if(deferredInstallPrompt){
+   deferredInstallPrompt.prompt();
+   const choice=await deferredInstallPrompt.userChoice;
+   deferredInstallPrompt=null;
+   if(choice?.outcome==='accepted'){installAppButton.hidden=true;notify('BOHOKA iri gushyirwa muri telefoni yawe.');}
+   return;
+  }
+  if(isIOSDevice){
+   alert('Kugira ngo ushyire BOHOKA muri iPhone/iPad: kanda Share (agasanduku karimo umwambi), uhitemo “Add to Home Screen”, hanyuma ukande Add.');
+  }else{
+   alert('Kugira ngo ushyire BOHOKA muri telefoni: fungura menu ya Chrome (utudomo dutatu ⋮), uhitemo “Install app” cyangwa “Add to Home screen”, ukurikize amabwiriza.');
+  }
+ });
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ if(installAppButton&&!isStandaloneApp)installAppButton.hidden=false;
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ if(installAppButton)installAppButton.hidden=true;
+ notify('BOHOKA yashyizwe muri telefoni neza!');
+});
+
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
