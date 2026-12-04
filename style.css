@@ -271,3 +271,17 @@ body{background:#f1f4f2}
 .profile-details{padding:12px 0 20px;color:#42564c;overflow-wrap:anywhere}
 .logout-btn{width:100%}
 @media(max-width:620px){.social-dialog{padding:15px}.messenger-layout{grid-template-columns:1fr;min-height:0}.conversation-pane{border-right:0;border-bottom:1px solid #e9eeeb;padding:0 0 12px}.conversation-list{max-height:110px}.chat-messages{min-height:190px;max-height:38vh}.chat-heading{font-size:13px}.send-message-form .btn{padding:9px 13px}}
+
+
+/* v21: recognizable, consistent outline SVG iconography */
+.icon-btn svg,.search-btn svg,.media-shortcut svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#appsMenuBtn svg{width:23px;height:23px;stroke-width:2.2}
+#messagesBtn svg{width:25px;height:25px;stroke-width:1.9}
+#notificationsBtn svg{width:24px;height:24px}
+.search-btn svg{width:23px;height:23px}
+.media-shortcut{display:grid;place-items:center;width:44px;height:46px;border-radius:12px}
+.media-shortcut svg{width:27px;height:27px;stroke-width:2}
+.video-shortcut{color:#df5265}.photo-shortcut{color:#319c69}.story-shortcut{color:#e05b77}
+.media-shortcut:hover{background:#f1f5f2}
+.icon-btn:focus-visible,.media-shortcut:focus-visible{outline:3px solid #8cc9a7;outline-offset:2px}
+@media(max-width:700px){.media-shortcut{width:32px;height:40px}.media-shortcut svg{width:23px;height:23px}}
