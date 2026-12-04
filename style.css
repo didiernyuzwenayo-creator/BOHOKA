@@ -350,3 +350,17 @@ body{background:#f1f4f2}
 .find-partner-inline:focus-visible{outline:3px solid #a94d70;outline-offset:3px;}
 .delete-post-btn{margin-left:auto!important;color:#a33142!important;border:1px solid #f0cbd1!important;background:#fff7f8!important;border-radius:9px;padding:7px 10px;font-weight:700;}
 .delete-post-btn:disabled{opacity:.55;}
+
+/* Dating profile forms */
+.dating-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:900px;margin:20px auto}
+.dating-option-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:left;background:#fff;border:1px solid #ead7df;border-radius:20px;padding:24px;min-height:150px;box-shadow:0 8px 24px #71364a0c;cursor:pointer;color:#263c34}
+.dating-option-card>span{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fae8ee;color:#963d60;font-size:24px}
+.dating-option-card b{font-size:19px}.dating-option-card small{color:#718078;font-size:13px}
+.dating-option-card:hover{border-color:#c77b99;transform:translateY(-2px)}
+.dating-editor{max-width:900px;margin:18px auto;padding:clamp(20px,4vw,34px)}
+.dating-form{display:grid;gap:14px}.dating-form label{display:grid;gap:7px;font-weight:650;font-size:14px}
+.dating-form input,.dating-form select,.dating-form textarea{width:100%;border:1px solid #d8e2dc;border-radius:11px;padding:12px;font:inherit;background:#fff}
+.dating-form textarea{resize:vertical}.dating-form .btn{justify-self:start}
+.dating-age-range{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dating-safety{display:block;max-width:900px;margin:20px auto}
+@media(max-width:600px){.dating-options{grid-template-columns:1fr}.dating-option-card{min-height:120px;padding:19px}.dating-age-range{grid-template-columns:1fr 1fr}}
