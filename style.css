@@ -293,3 +293,10 @@ body{background:#f1f4f2}
 .avatar-save{min-width:150px}
 #avatarUploadStatus{font-size:12px;min-height:18px;text-align:center}
 .post-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* v23: signed-in member avatar beside the status composer */
+.quick-avatar{position:relative;padding:0;border:0;overflow:hidden;cursor:pointer;flex:0 0 50px}
+.quick-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.quick-avatar img[hidden],.quick-avatar span[hidden]{display:none}
+.quick-avatar span{display:grid;place-items:center;width:100%;height:100%;font-weight:850}
+@media(max-width:700px){.quick-avatar{flex-basis:42px}}
