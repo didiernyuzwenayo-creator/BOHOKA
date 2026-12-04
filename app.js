@@ -95,7 +95,7 @@ async function loadSocialFeed(){
   const {data:{session}}=await supabase.auth.getSession();
   const authorIds=[...new Set(data.map(x=>x.author_id).filter(Boolean))];
   let profileMap={};
-  if(authorIds.length){const profiles=await supabase.from('profiles').select('id,display_name,username').in('id',authorIds);(profiles.data||[]).forEach(p=>profileMap[p.id]=p.display_name||p.username||'Umunyamuryango');}
+  if(authorIds.length){const profiles=await supabase.from('profiles').select('id,display_name,username,avatar_url').in('id',authorIds);(profiles.data||[]).forEach(p=>profileMap[p.id]=p.display_name||p.username||'Umunyamuryango');}
   const likedIds=new Set();
   if(session&&data.length){const ids=data.map(x=>x.id);const r=await supabase.from('story_likes').select('story_id').eq('user_id',session.user.id).in('story_id',ids);(r.data||[]).forEach(x=>likedIds.add(x.story_id));}
   box.replaceChildren();bubbles.replaceChildren();
@@ -104,8 +104,8 @@ async function loadSocialFeed(){
   data.forEach(item=>{
    const post=document.createElement('article');post.className='social-post';post.dataset.storyId=item.id;
    const meta=document.createElement('div');meta.className='post-meta';
-   const avatar=document.createElement('div');avatar.className='post-avatar';avatar.textContent=item.anonymous?'?':'B';
-   const by=document.createElement('div');const name=document.createElement('div');name.className='post-by';name.textContent=item.anonymous?'Umunyamuryango wa BOHOKA':(profileMap[item.author_id]||'Umunyamuryango wa BOHOKA');const time=document.createElement('div');time.className='post-time';time.textContent=new Date(item.created_at).toLocaleString('rw-RW',{dateStyle:'medium',timeStyle:'short'});by.append(name,time);meta.append(avatar,by);
+   const avatar=document.createElement('div');avatar.className='post-avatar';if(item.anonymous){avatar.textContent='?';}else{const authorProfile=profileMap[item.author_id];if(authorProfile?.avatar_url){const pic=document.createElement('img');pic.src=authorProfile.avatar_url;pic.alt='';avatar.append(pic);}else{avatar.textContent='B';}}
+   const by=document.createElement('div');const name=document.createElement('div');name.className='post-by';name.textContent=item.anonymous?'Umunyamuryango wa BOHOKA':(profileMap[item.author_id]?.name||'Umunyamuryango wa BOHOKA');const time=document.createElement('div');time.className='post-time';time.textContent=new Date(item.created_at).toLocaleString('rw-RW',{dateStyle:'medium',timeStyle:'short'});by.append(name,time);meta.append(avatar,by);
    const title=document.createElement('h3');title.className='post-title';title.textContent=item.title;
    const body=document.createElement('p');body.className='post-body';body.textContent=item.body;
    const stats=document.createElement('div');stats.className='post-stats';stats.innerHTML='<span>♡ '+(item.story_likes?.[0]?.count||0)+' bakunze</span><span>'+(item.story_comments?.[0]?.count||0)+' ibitekerezo</span>';
@@ -171,7 +171,44 @@ $('#messagesBtn').addEventListener('click',async()=>{openDialog('messagesDialog'
 $('#notificationsBtn').addEventListener('click',async()=>{openDialog('notificationsDialog');await loadNotifications();});
 $('#profileBtn').addEventListener('click',openProfile);
 async function requireSession(){await supabaseReady;if(!supabase){notify('Serivisi ntiri kuboneka ubu.');return null;}const {data:{session}}=await supabase.auth.getSession();if(!session){openAuthDialog();setAuthMode('login');notify('Banza winjire muri BOHOKA.');return null;}return session;}
-async function openProfile(){const session=await requireSession();if(!session)return;const meta=session.user.user_metadata||{};$('#profileDetails').innerHTML='';const name=document.createElement('b');name.textContent=meta.display_name||meta.username||'Umunyamuryango wa BOHOKA';const email=document.createElement('p');email.textContent=session.user.email||'';const uname=document.createElement('small');uname.textContent=meta.username?'@'+meta.username:'';$('#profileDetails').append(name,email,uname);openDialog('profileDialog');}
+let selectedAvatarFile=null;
+async function openProfile(){
+ const session=await requireSession();if(!session)return;
+ const {data:profile}=await supabase.from('profiles').select('display_name,username,avatar_url').eq('id',session.user.id).maybeSingle();
+ const meta=session.user.user_metadata||{};
+ const name=document.createElement('b');name.textContent=profile?.display_name||meta.display_name||meta.username||'Umunyamuryango wa BOHOKA';
+ const email=document.createElement('p');email.textContent=session.user.email||'';
+ const uname=document.createElement('small');uname.textContent=profile?.username?'@'+profile.username:(meta.username?'@'+meta.username:'');
+ $('#profileDetails').replaceChildren(name,email,uname);
+ $('#profileAvatarPreview').src=profile?.avatar_url||'./icon.svg';
+ $('#profileAvatarInput').value='';selectedAvatarFile=null;$('#uploadAvatarBtn').disabled=true;$('#avatarUploadStatus').textContent='';
+ openDialog('profileDialog');
+}
+$('#profileAvatarInput').addEventListener('change',e=>{
+ const file=e.target.files?.[0];selectedAvatarFile=file||null;
+ if(!file){$('#uploadAvatarBtn').disabled=true;return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){notify('Hitamo ifoto ya JPG, PNG cyangwa WEBP.');e.target.value='';selectedAvatarFile=null;return;}
+ if(file.size>5*1024*1024){notify('Ifoto igomba kuba munsi ya 5 MB.');e.target.value='';selectedAvatarFile=null;return;}
+ $('#profileAvatarPreview').src=URL.createObjectURL(file);$('#uploadAvatarBtn').disabled=false;$('#avatarUploadStatus').textContent='Ifoto wahisemo iriteguye koherezwa.';
+});
+$('#uploadAvatarBtn').addEventListener('click',async()=>{
+ const session=await requireSession();if(!session||!selectedAvatarFile)return;
+ const btn=$('#uploadAvatarBtn');btn.disabled=true;btn.textContent='Birimo koherezwa...';$('#avatarUploadStatus').textContent='Tegereza gato...';
+ try{
+  const ext=selectedAvatarFile.type==='image/png'?'png':selectedAvatarFile.type==='image/webp'?'webp':'jpg';
+  const path=session.user.id+'/avatar.'+ext;
+  const {error:uploadError}=await supabase.storage.from('bohoka-avatars').upload(path,selectedAvatarFile,{upsert:true,contentType:selectedAvatarFile.type,cacheControl:'3600'});
+  if(uploadError)throw uploadError;
+  const {data:{publicUrl}}=supabase.storage.from('bohoka-avatars').getPublicUrl(path);
+  const avatarUrl=publicUrl+'?v='+Date.now();
+  const {error:updateError}=await supabase.from('profiles').update({avatar_url:avatarUrl}).eq('id',session.user.id);
+  if(updateError)throw updateError;
+  $('#profileAvatarPreview').src=avatarUrl;$('#avatarUploadStatus').textContent='Ifoto yawe yahinduwe neza!';
+  selectedAvatarFile=null;$('#profileAvatarInput').value='';btn.textContent='Ifoto yahinduwe';await loadSocialFeed();
+ }catch(err){console.error(err);$('#avatarUploadStatus').textContent='Ifoto ntiyoherejwe. Ongera ugerageze.';notify('Kohereza ifoto ntibyashobotse.');}
+ finally{btn.disabled=!selectedAvatarFile;btn.textContent=selectedAvatarFile?'Ohereza ifoto':'Oherejwe';}
+});
+
 $('#logoutBtn').addEventListener('click',async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){notify('Gusohoka ntibyashobotse.');return;}closeDialog('profileDialog');refreshAuthButtons(null);notify('Wasohotse muri konti yawe.');});
 async function loadMessageDirectory(){const session=await requireSession();if(!session)return;const select=$('#messageRecipient');select.innerHTML='<option value="">Hitamo umuntu wo kuganira na we</option>';const {data,error}=await supabase.from('public_member_directory').select('id,display_name,username').neq('id',session.user.id).order('display_name').limit(100);if(error){notify('Abanyamuryango ntibashoboye kuboneka.');return;}for(const p of data||[]){const o=document.createElement('option');o.value=p.id;o.textContent=p.display_name||p.username||'Umunyamuryango';select.append(o);}}
 async function loadConversations(){const session=await requireSession();if(!session)return;const box=$('#conversationList');box.replaceChildren();const {data,error}=await supabase.from('private_messages').select('sender_id,recipient_id,body,created_at').or('sender_id.eq.'+session.user.id+',recipient_id.eq.'+session.user.id).order('created_at',{ascending:false}).limit(100);if(error){box.textContent='Ubutumwa ntibubashije kuboneka.';return;}const ids=[...new Set((data||[]).map(m=>m.sender_id===session.user.id?m.recipient_id:m.sender_id))];if(!ids.length){box.textContent='Nta kiganiro uratangira.';return;}const profiles=await supabase.from('public_member_directory').select('id,display_name,username').in('id',ids);const names=new Map((profiles.data||[]).map(p=>[p.id,p.display_name||p.username||'Umunyamuryango']));ids.forEach(id=>{const b=document.createElement('button');b.className='conversation-item';b.textContent=names.get(id)||'Umunyamuryango wa BOHOKA';b.addEventListener('click',()=>selectChat(id,b.textContent));box.append(b);});}
