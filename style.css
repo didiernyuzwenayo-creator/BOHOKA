@@ -8,6 +8,7 @@
 .top nav{gap:clamp(12px,2vw,25px);margin-left:auto}
 .top nav a{font-weight:600;white-space:nowrap}
 .top nav a:hover{color:var(--green)}
+.dating-header-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 13px;border-radius:22px;background:#fae8ee;color:#8b3455;border:1px solid #f1cbd8;text-decoration:none;font-weight:850;font-size:13px;white-space:nowrap;line-height:1.2}.dating-header-link:focus-visible{outline:3px solid #a94d70;outline-offset:3px}
 .top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .top-actions .btn,.top-actions .outline{font:inherit;font-size:13px;font-weight:750;padding:9px 16px;white-space:nowrap}
 .primary-intro{padding:48px 20px 12px}
@@ -35,6 +36,9 @@
 .btn:focus-visible,.outline:focus-visible,a:focus-visible,.menu:focus-visible{outline:3px solid #9bc8b8;outline-offset:3px}
 @media(max-width:900px){.top{gap:10px}.top nav{gap:12px}.top nav a{font-size:12px}.top-actions .btn,.top-actions .outline{padding:8px 12px;font-size:12px}}
 @media(max-width:700px){
+ .dating-header-link{display:inline-flex;padding:8px 10px;font-size:11px;gap:3px}
+ .dating-header-link span{display:inline}
+
  .quick-dating-link{min-height:40px;padding:0 10px;font-size:12px;gap:4px}
  .quick-dating-link span{display:inline}
 
@@ -79,7 +83,8 @@ dialog form{padding-bottom:4px}
 dialog .btn{width:100%;min-height:46px}
 dialog input{min-height:46px;font-size:16px}
 .quick-dating-link{padding:0 8px;font-size:11px}
-@media(max-width:390px){
+@media(max-width:390px){.dating-header-link{padding:7px 8px;font-size:10px}.top-actions{gap:4px}
+
  .top{padding-left:8px;padding-right:8px}
  .top .brand{font-size:12px;gap:5px}
  .top .mark{width:32px;height:32px}
