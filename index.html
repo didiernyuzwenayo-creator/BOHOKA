@@ -54,7 +54,31 @@
 <section class="topic-page" id="topic-dating" hidden>
  <button class="back-topic" type="button" data-topic-back>← Subira ahabanza</button>
  <div class="topic-heading dating-heading"><p class="eyebrow">TOPIC YA 1</p><h1>Shaka umukunzi hano</h1><p>Iki gice kigenewe abantu bakuru bafite imyaka 18 kuzamura bashaka kumenyana no kubaka umubano wubakiye ku bwubahane.</p></div>
- <div class="topic-content"><article class="topic-info"><h2>Uko iki gice kizakora</h2><ol><li>Fungura konti ukoresheje email yawe.</li><li>Uzuza umwirondoro utagaragaza amakuru y'ibanga.</li><li>Reba abantu bakuru bashaka kumenyana.</li><li>Ohereza ubutumwa gusa igihe mwembi mubyemeye.</li></ol><p class="safety-note">Umutekano: BOHOKA ntizemera konti z'abatagejeje ku myaka 18. Ntugasangize umuntu ijambo ry'ibanga, amakuru ya banki cyangwa aho utuye mu buryo burambuye.</p><button class="btn" type="button" data-auth-action="signup">Iyandikishe kugira ngo utangire</button><p class="muted">Gushakisha imyirondoro no kuganira biracyategurwa; ntibiratangira gukora muri iyi verisiyo.</p></article></div>
+ <div class="dating-options" id="datingOptions">
+  <button class="dating-option-card" type="button" data-dating-form="own"><span>👤</span><b>Umwirondoro wawe</b><small>Andika amakuru akuranga n'ibyo ukunda.</small></button>
+  <button class="dating-option-card" type="button" data-dating-form="wanted"><span>♥</span><b>Umwirondoro w'uwo ushaka</b><small>Sobanura umuntu wifuza ko mwamenyana.</small></button>
+ </div>
+ <div class="dating-editor panel" id="datingOwnPanel" hidden>
+  <h2>Umwirondoro wawe</h2><p class="muted">Amakuru yawe abikwa kuri konti yawe. Ntushyiremo nimero ya telefoni cyangwa aderesi irambuye.</p>
+  <form id="datingOwnForm" class="dating-form">
+   <label>Igitsina cyawe<select id="datingGender" required><option value="">Hitamo</option><option value="Umugabo">Umugabo</option><option value="Umugore">Umugore</option><option value="Ikindi">Ikindi / Sinshaka kubivuga</option></select></label>
+   <label>Aho utuye (Umujyi/Akarere)<input id="datingCity" maxlength="100" placeholder="Urugero: Kigali"></label>
+   <label>Vuga muri make uwo uri we<textarea id="datingBio" rows="4" maxlength="1000" placeholder="Andika ibikuranga..."></textarea></label>
+   <label>Ibintu ukunda n'ibyo ukunda gukora<textarea id="datingInterests" rows="3" maxlength="1000" placeholder="Urugero: gusoma, siporo, umuziki..."></textarea></label>
+   <button class="btn" type="submit">Bika umwirondoro wawe</button>
+  </form>
+ </div>
+ <div class="dating-editor panel" id="datingWantedPanel" hidden>
+  <h2>Umwirondoro w'uwo ushaka</h2><p class="muted">Hitamo ibyo wifuza ku muntu mwazamenyana.</p>
+  <form id="datingWantedForm" class="dating-form">
+   <label>Igitsina wifuza<select id="datingPreferredGender" required><option value="">Hitamo</option><option value="Umugabo">Umugabo</option><option value="Umugore">Umugore</option><option value="Ntacyo bitwaye">Ntacyo bitwaye</option></select></label>
+   <div class="dating-age-range"><label>Imyaka kuva kuri<input id="datingMinAge" type="number" min="18" max="100" value="18" required></label><label>Kugeza kuri<input id="datingMaxAge" type="number" min="18" max="100" value="100" required></label></div>
+   <label>Aho wifuza ko atuye<input id="datingPreferredLocation" maxlength="100" placeholder="Urugero: Kigali cyangwa ahandi"></label>
+   <label>Imico n'ibindi wifuza kuri we<textarea id="datingPreferredTraits" rows="4" maxlength="1000" placeholder="Urugero: kuba umuntu wubaha abandi, w'inyangamugayo..."></textarea></label>
+   <button class="btn" type="submit">Bika ibyo wifuza</button>
+  </form>
+ </div>
+ <p class="safety-note dating-safety">Iki gice kigenewe abantu bafite imyaka 18 kuzamura. Kugeza ubu urimo kuzuza imyirondoro; gushakisha no guhuza abantu bizongerwamo nyuma.</p>
 </section>
 <section class="topic-page" id="topic-stories" hidden>
  <button class="back-topic" type="button" data-topic-back>← Subira ahabanza</button>
