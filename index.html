@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#155e55"><meta name="description" content="BOHOKA — Sangiza inkuru yawe, gisha inama, cyangwa ushake umukunzi. Aho umutima uvugira."><meta name="theme-color" content="#155e55"><meta property="og:title" content="BOHOKA — Nturi wenyine"><meta property="og:description" content="Vuga ibikuri ku mutima, ubone ugutega amatwi."><meta property="og:type" content="website">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=43">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=44">
 <title>BOHOKA | Nturi wenyine</title>
 </head>
 <body>
@@ -64,6 +64,11 @@
   <button class="dating-option-card" type="button" data-dating-form="own"><span>👤</span><b>Umwirondoro wawe</b><small>Andika amakuru akuranga n'ibyo ukunda.</small></button>
   <button class="dating-option-card" type="button" data-dating-form="wanted"><span>♥</span><b>Umwirondoro w'uwo ushaka</b><small>Sobanura umuntu wifuza ko mwamenyana.</small></button>
  </div>
+ <section class="dating-discover panel" id="datingDiscoverPanel" hidden>
+  <div class="dating-discover-head"><div><p class="eyebrow">BOHOKA MATCH</p><h2>Abantu mwahuye</h2><p class="muted">Twereka abantu bujuje ibyo wifuza kandi nawe wujuje ibyo bashaka.</p></div><button class="btn" id="datingDiscoverBtn" type="button">Reba abo wahuje</button></div>
+  <div id="datingMatchesList" class="dating-matches-list"></div>
+  <div id="datingCandidatesList" class="dating-candidates-list"><p class="muted">Kanda “Reba abo wahuje” kugira ngo tubashakire abantu.</p></div>
+ </section>
  <div class="dating-editor panel" id="datingOwnPanel" hidden>
   <h2>Umwirondoro wawe</h2><p class="muted">Amakuru yawe abikwa kuri konti yawe. Ntushyiremo nimero ya telefoni cyangwa aderesi irambuye.</p>
   <form id="datingOwnForm" class="dating-form">
@@ -241,5 +246,5 @@
 })();
 </script>
 
-<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=43"></script>
+<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=44"></script>
 </body></html>
