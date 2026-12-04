@@ -180,7 +180,7 @@ async function loadDatingMatches(){
   const img=document.createElement('img');img.alt='';img.src=person.avatar_url||'./icon.svg';
   const name=document.createElement('b');name.textContent=person.display_name||'Umunyamuryango';
   const city=document.createElement('small');city.textContent=person.city||'';
-  const info=document.createElement('div');info.append(name,city);row.append(img,info);box.append(row);
+  const info=document.createElement('div');info.append(name,city);const chat=document.createElement('button');chat.type='button';chat.className='outline';chat.textContent='Ganira';chat.addEventListener('click',async()=>{openDialog('messagesDialog');await loadMessageDirectory();await loadConversations();await selectChat(person.user_id,name.textContent);});row.append(img,info,chat);box.append(row);
  });
 }
 async function loadDatingCandidates(){
