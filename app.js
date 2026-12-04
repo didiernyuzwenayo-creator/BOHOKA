@@ -127,12 +127,13 @@ async function initDatingArea(){
    if(updateError){notify('Ntibyashobotse kubika imyaka. Ongera ugerageze.');return;}
    const {error:metaError}=await supabase.auth.updateUser({data:{age:enteredAge}});
    if(metaError)console.warn('Could not update age metadata:',metaError);
-   ageGate.hidden=true;options.hidden=false;await loadDatingProfile(session.user.id);
+   ageGate.hidden=true;options.hidden=false;$('#datingAgeDisplay').value=enteredAge+'';await loadDatingProfile(session.user.id);
   };
   return;
  }
  if(age<18){ageGate.hidden=false;ageGate.innerHTML='<div class="age-gate-icon">18+</div><div><h2>Iki gice kigenewe abantu bakuru</h2><p>Gushaka umukunzi kuri BOHOKA bigenewe abantu bafite imyaka 18 kuzamura.</p></div>';return;}
  options.hidden=false;
+ $('#datingAgeDisplay').value=age+'';
  await loadDatingProfile(session.user.id);
 }
 async function loadDatingProfile(userId){
@@ -140,6 +141,8 @@ async function loadDatingProfile(userId){
  if(error){console.error(error);notify('Ntitwashoboye kuzana imyirondoro yawe.');return;}
  if(data){
   $('#datingGender').value=data.gender||'';$('#datingCity').value=data.city||data.region||'';$('#datingBio').value=data.bio||'';$('#datingInterests').value=data.interests||'';
+  $('#datingEmployment').value=data.employment_status||'';$('#datingHeight').value=data.height_m==null?'':String(Number(data.height_m).toFixed(2));$('#datingWeight').value=data.weight_kg==null?'':String(Number(data.weight_kg));$('#datingRelationship').value=data.relationship_status||'';$('#datingColor').value=data.favorite_color||'';
+  $('#datingChildren').value=data.has_children===null?'':String(data.has_children);$('#datingAlcohol').value=data.drinks_alcohol===null?'':String(data.drinks_alcohol);$('#datingSmoking').value=data.smokes===null?'':String(data.smokes);
   $('#datingPreferredGender').value=data.preferred_gender||'';$('#datingMinAge').value=data.min_age||18;$('#datingMaxAge').value=data.max_age||100;$('#datingPreferredLocation').value=data.preferred_location||'';$('#datingPreferredTraits').value=data.preferred_traits||'';
  }
 }
@@ -157,7 +160,7 @@ async function saveDatingProfile(values,form){
  if(error){console.error(error);notify('Ntibyashobotse kubika umwirondoro. Ongera ugerageze.');return;}
  notify('Umwirondoro wabitswe neza.');form.querySelector('button[type="submit"]').blur();
 }
-$('#datingOwnForm').addEventListener('submit',async e=>{e.preventDefault();await saveDatingProfile({gender:$('#datingGender').value,city:$('#datingCity').value.trim(),bio:$('#datingBio').value.trim(),interests:$('#datingInterests').value.trim()},e.currentTarget);});
+$('#datingOwnForm').addEventListener('submit',async e=>{e.preventDefault();await saveDatingProfile({gender:$('#datingGender').value,city:$('#datingCity').value,bio:$('#datingBio').value.trim(),interests:$('#datingInterests').value.trim(),employment_status:$('#datingEmployment').value,height_m:$('#datingHeight').value?Number($('#datingHeight').value):null,weight_kg:$('#datingWeight').value?Number($('#datingWeight').value):null,relationship_status:$('#datingRelationship').value,favorite_color:$('#datingColor').value,has_children:$('#datingChildren').value===''||$('#datingChildren').value==='unknown'?null:$('#datingChildren').value==='true',drinks_alcohol:$('#datingAlcohol').value===''||$('#datingAlcohol').value==='unknown'?null:$('#datingAlcohol').value==='true',smokes:$('#datingSmoking').value===''||$('#datingSmoking').value==='unknown'?null:$('#datingSmoking').value==='true'},e.currentTarget);});
 $('#datingWantedForm').addEventListener('submit',async e=>{e.preventDefault();const min=Number($('#datingMinAge').value),max=Number($('#datingMaxAge').value);if(min<18||max>100||min>max){notify('Imyaka igomba kuba hagati ya 18 na 100, kandi imyaka yo hasi ntirenze iyo hejuru.');return;}await saveDatingProfile({preferred_gender:$('#datingPreferredGender').value,min_age:min,max_age:max,preferred_location:$('#datingPreferredLocation').value.trim(),preferred_traits:$('#datingPreferredTraits').value.trim()},e.currentTarget);});
 async function loadSocialFeed(){
  await supabaseReady;
