@@ -84,13 +84,76 @@ $('#authForm').addEventListener('submit',async e=>{
  }catch(err){const raw=String(err?.message||'');const low=raw.toLowerCase();$('#authMessage').textContent=low.includes('invalid login credentials')?'Email cyangwa ijambo ry’ibanga si byo. Ongera ugerageze.':low.includes('email not confirmed')?'Banza wemeze konti ukoresheje email twakwoherereje.':low.includes('user already registered')?'Iyi email isanzwe ifite konti. Hitamo Injira cyangwa ukoreshe indi email.':low.includes('redirect_to')?'Aderesi BOHOKA igarukiraho ntiremererwa muri Supabase. Turimo kuyitunganya; gerageza nyuma.':low.includes('email rate limit')?'BOHOKA yohereje email nyinshi mu gihe gito. Tegereza gato wongere ugerageze.':low.includes('failed to fetch')||low.includes('network')?'Internet cyangwa serivisi yo kwinjira ntiboneka. Fungura Chrome, genzura internet wongere ugerageze.':raw||'Habaye ikibazo. Ongera ugerageze.'}
  finally{$('#authSubmit').disabled=false}
 });
-async function loadStories(){await supabaseReady;const box=$('#storiesList');if(!supabase){box.innerHTML='<p class="muted">Ntitwashoboye guhuza serivisi y’inkuru. Reba internet wongere ugerageze.</p>';return}try{const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at').eq('status','published').order('created_at',{ascending:false}).limit(10);if(error)throw error;box.replaceChildren();if(!data.length){box.innerHTML='<p class="muted">Nta nkuru irashyirwa ahagaragara. Inkuru zizajya zigaragara nyuma yo gusuzumwa.</p>';return}data.forEach(item=>{const el=document.createElement('article');el.className='feed-item';const title=document.createElement('h3');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body;const meta=document.createElement('small');meta.textContent=(item.anonymous?'Byasangiwe mu ibanga':'Inkuru yasangijwe')+' · '+new Date(item.created_at).toLocaleDateString('rw-RW');el.append(title,body,meta);box.append(el)})}catch(e){box.innerHTML='<p class="muted">Inkuru ntizibashije kwerekanwa ubu.</p>'}}
+
+async function loadSocialFeed(){
+ await supabaseReady;
+ const box=$('#socialFeed'),bubbles=$('#socialStories');
+ if(!supabase){box.innerHTML='<div class="feed-loading">Kugera ku nkuru ntibyashobotse. Ongera ugerageze.</div>';return;}
+ try{
+  const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at,author_id,story_likes(count),story_comments(count)').eq('status','published').order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  const {data:{session}}=await supabase.auth.getSession();
+  const likedIds=new Set();
+  if(session&&data.length){const ids=data.map(x=>x.id);const r=await supabase.from('story_likes').select('story_id').eq('user_id',session.user.id).in('story_id',ids);(r.data||[]).forEach(x=>likedIds.add(x.story_id));}
+  box.replaceChildren();bubbles.replaceChildren();
+  if(!data.length){box.innerHTML='<div class="feed-loading">Nta nkuru irashyirwa ahagaragara ubu. Ba uwa mbere usangize BOHOKA inkuru yawe.</div>';bubbles.innerHTML='<span class="muted">Inkuru zizagaragara hano.</span>';return;}
+  data.slice(0,8).forEach(x=>{const el=document.createElement('div');el.className='story-mini';el.textContent=x.anonymous?'Inkuru mu ibanga':(x.title||'Inkuru nshya');bubbles.append(el);});
+  data.forEach(item=>{
+   const post=document.createElement('article');post.className='social-post';post.dataset.storyId=item.id;
+   const meta=document.createElement('div');meta.className='post-meta';
+   const avatar=document.createElement('div');avatar.className='post-avatar';avatar.textContent=item.anonymous?'?':'B';
+   const by=document.createElement('div');const name=document.createElement('div');name.className='post-by';name.textContent=item.anonymous?'Umunyamuryango wa BOHOKA':'Umunyamuryango wa BOHOKA';const time=document.createElement('div');time.className='post-time';time.textContent=new Date(item.created_at).toLocaleString('rw-RW',{dateStyle:'medium',timeStyle:'short'});by.append(name,time);meta.append(avatar,by);
+   const title=document.createElement('h3');title.className='post-title';title.textContent=item.title;
+   const body=document.createElement('p');body.className='post-body';body.textContent=item.body;
+   const stats=document.createElement('div');stats.className='post-stats';stats.innerHTML='<span>♡ '+(item.story_likes?.[0]?.count||0)+' bakunze</span><span>'+(item.story_comments?.[0]?.count||0)+' ibitekerezo</span>';
+   const actions=document.createElement('div');actions.className='post-actions';
+   const like=document.createElement('button');like.type='button';like.className=likedIds.has(item.id)?'liked':'';like.dataset.action='like';like.textContent=likedIds.has(item.id)?'♥ Wakunze':'♡ Kunda';
+   const comment=document.createElement('button');comment.type='button';comment.dataset.action='comments';comment.textContent='▢ Tanga igitekerezo';
+   const share=document.createElement('button');share.type='button';share.dataset.action='share';share.textContent='↗ Sangiza';
+   actions.append(like,comment,share);post.append(meta,title,body,stats,actions);box.append(post);
+  });
+ }catch(e){box.innerHTML='<div class="feed-loading">Inkuru ntizabashije kugaragara ubu.</div>';console.error(e);}
+}
+$('#startStory').addEventListener('click',()=>{$('#socialBody').focus();window.scrollTo({top:$('#socialComposer').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});});
+$('#startStory').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#socialBody').focus();}});
+$('#socialComposer').addEventListener('submit',async e=>{
+ e.preventDefault();await supabaseReady;
+ if(!supabase){notify('Serivisi ntiri kuboneka ubu.');return;}
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user){openAuthDialog();setAuthMode('login');notify('Banza winjire kugira ngo usangize inkuru.');return;}
+ const body=$('#socialBody').value.trim();if(!body)return;
+ const btn=e.submitter;btn.disabled=true;
+ try{const {error}=await supabase.from('stories').insert({author_id:user.id,title:body.slice(0,80),body,anonymous:$('#socialAnonymous').checked,status:'pending'});if(error)throw error;$('#socialComposer').reset();notify('Inkuru yawe yakiriwe. Izagaragara nyuma yo gusuzumwa.');}
+ catch(err){notify('Ntibyoherejwe: '+(err.message||'ongera ugerageze.'));}
+ finally{btn.disabled=false;}
+});
+$('#socialFeed').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn)return;
+ const post=btn.closest('.social-post'),id=post.dataset.storyId,action=btn.dataset.action;
+ if(action==='share'){if(navigator.share){try{await navigator.share({title:'BOHOKA',text:post.querySelector('.post-body').textContent,url:location.href});}catch(_){}}else{try{await navigator.clipboard.writeText(location.href);notify('Linki ya BOHOKA yakoporowe.')}catch(_){notify('Koporora linki ntibyashobotse.')}}return;}
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user){openAuthDialog();setAuthMode('login');notify('Banza winjire kugira ngo ukunde cyangwa utange igitekerezo.');return;}
+ if(action==='like'){
+  const liked=btn.classList.contains('liked');
+  const result=liked?await supabase.from('story_likes').delete().eq('story_id',id).eq('user_id',user.id):await supabase.from('story_likes').insert({story_id:id,user_id:user.id});
+  if(result.error){notify('Ntibyashobotse. Ongera ugerageze.');return;}await loadSocialFeed();return;
+ }
+ if(action==='comments'){
+  let area=post.querySelector('.comments-area');if(area){area.remove();return;}
+  area=document.createElement('div');area.className='comments-area';area.innerHTML='<div class="comment-list">Turimo kuzana ibitekerezo...</div><form class="comment-form"><input maxlength="2000" required placeholder="Andika igitekerezo..."><button type="submit">Ohereza</button></form>';post.append(area);
+  const {data}=await supabase.from('story_comments').select('body,created_at').eq('story_id',id).order('created_at',{ascending:true}).limit(30);
+  const list=area.querySelector('.comment-list');list.replaceChildren();
+  if(!data?.length){list.textContent='Nta gitekerezo kiratangwa.';}else data.forEach(c=>{const row=document.createElement('div');row.className='comment-row';row.textContent=c.body;list.append(row);});
+  area.querySelector('form').addEventListener('submit',async ev=>{ev.preventDefault();const input=ev.currentTarget.querySelector('input');const text=input.value.trim();if(!text)return;const {error}=await supabase.from('story_comments').insert({story_id:id,user_id:user.id,body:text});if(error){notify('Igitekerezo nticyoherejwe.');return;}await loadSocialFeed();});
+ }
+});
+\nasync function loadStories(){await supabaseReady;const box=$('#storiesList');if(!supabase){box.innerHTML='<p class="muted">Ntitwashoboye guhuza serivisi y’inkuru. Reba internet wongere ugerageze.</p>';return}try{const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at').eq('status','published').order('created_at',{ascending:false}).limit(10);if(error)throw error;box.replaceChildren();if(!data.length){box.innerHTML='<p class="muted">Nta nkuru irashyirwa ahagaragara. Inkuru zizajya zigaragara nyuma yo gusuzumwa.</p>';return}data.forEach(item=>{const el=document.createElement('article');el.className='feed-item';const title=document.createElement('h3');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body;const meta=document.createElement('small');meta.textContent=(item.anonymous?'Byasangiwe mu ibanga':'Inkuru yasangijwe')+' · '+new Date(item.created_at).toLocaleDateString('rw-RW');el.append(title,body,meta);box.append(el)})}catch(e){box.innerHTML='<p class="muted">Inkuru ntizibashije kwerekanwa ubu.</p>'}}
 async function loadQuestions(){await supabaseReady;const box=$('#questionsList');if(!supabase){box.innerHTML='<p class="muted">Ntitwashoboye guhuza serivisi y’ibibazo. Reba internet wongere ugerageze.</p>';return}try{const {data,error}=await supabase.from('advice_questions').select('id,title,body,created_at').eq('status','published').order('created_at',{ascending:false}).limit(10);if(error)throw error;box.replaceChildren();if(!data.length){box.innerHTML='<p class="muted">Nta kibazo cyasohotse kirahari.</p>';return}data.forEach(item=>{const el=document.createElement('article');el.className='feed-item';const title=document.createElement('h3');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body;el.append(title,body);box.append(el)})}catch(e){box.innerHTML='<p class="muted">Ibibazo ntibyabashije kwerekanwa ubu.</p>'}}
 async function submitOwned(form,table,fields){form.addEventListener('submit',async e=>{e.preventDefault();await supabaseReady;if(!supabase){notify('Serivisi ntiri kuboneka. Reba internet wongere ugerageze.');return}try{const {data:{user}}=await supabase.auth.getUser();if(!user){$('#authDialog').showModal();notify('Banza winjire cyangwa wiyandikishe.');return}const values=fields();const {error}=await supabase.from(table).insert({...values,author_id:user.id});if(error)throw error;form.reset();notify('Byakiriwe. Bizasuzumwa mbere yo gushyirwa ahagaragara.')}catch(err){notify('Ntibyoherejwe: '+(err.message||'ongera ugerageze.'))}})}
 submitOwned(document.querySelector('#share-story form'),'stories',()=>({title:document.querySelector('#share-story input').value.trim(),body:document.querySelector('#share-story textarea').value.trim(),anonymous:document.querySelector('#share-story input[type=checkbox]').checked}));
 submitOwned(document.querySelector('#ask-advice form'),'advice_questions',()=>({title:document.querySelector('#ask-advice input').value.trim(),body:document.querySelector('#ask-advice textarea').value.trim()}));
 submitOwned(document.querySelector('#ownerContactForm'),'owner_contact_requests',()=>({message:$('#ownerMessage').value.trim(),preferred_method:$('#ownerMethod').value}));
 supabaseReady.then(client=>{if(client){client.auth.onAuthStateChange((_event,session)=>refreshAuthButtons(session));client.auth.getSession().then(({data})=>refreshAuthButtons(data.session)).catch(()=>refreshAuthButtons(null));}else{refreshAuthButtons(null);$('#authMessage').textContent='Serivisi yo kwinjira ntiri kuboneka. Reba internet wongere ugerageze.';}});
-loadStories();loadQuestions();
+loadStories();loadQuestions();loadSocialFeed();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
