@@ -27,8 +27,18 @@ $('#menuBtn').addEventListener('click',()=>{const opened=$('#nav').classList.tog
 document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');}));
 document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();setAuthMode('login');$('#authDialog').showModal()}));
 let currentSession=null;
+async function updateQuickAvatar(session){
+ const wrap=$('#quickAvatar'),img=$('#quickAvatarImage'),fallback=$('#quickAvatarFallback');
+ if(!wrap||!img||!fallback)return;
+ if(!session){img.hidden=true;fallback.hidden=false;fallback.textContent='B';return;}
+ const {data}=await supabase.from('profiles').select('avatar_url').eq('id',session.user.id).maybeSingle();
+ if(data?.avatar_url){img.src=data.avatar_url;img.hidden=false;fallback.hidden=true;}
+ else{img.hidden=true;fallback.hidden=false;fallback.textContent='B';}
+}
+$('#quickAvatar').addEventListener('click',openProfile);
 function refreshAuthButtons(session){
  currentSession=session;
+ updateQuickAvatar(session);
  // Once signed in, remove sign-in/sign-up prompts from the page.
  const loginBtn=$('#loginTop');
  const signupBtn=$('#signupTop');
@@ -203,7 +213,7 @@ $('#uploadAvatarBtn').addEventListener('click',async()=>{
   const avatarUrl=publicUrl+'?v='+Date.now();
   const {error:updateError}=await supabase.from('profiles').update({avatar_url:avatarUrl}).eq('id',session.user.id);
   if(updateError)throw updateError;
-  $('#profileAvatarPreview').src=avatarUrl;$('#avatarUploadStatus').textContent='Ifoto yawe yahinduwe neza!';
+  $('#profileAvatarPreview').src=avatarUrl;$('#quickAvatarImage').src=avatarUrl;$('#quickAvatarImage').hidden=false;$('#quickAvatarFallback').hidden=true;$('#avatarUploadStatus').textContent='Ifoto yawe yahinduwe neza!';
   selectedAvatarFile=null;$('#profileAvatarInput').value='';btn.textContent='Ifoto yahinduwe';await loadSocialFeed();
  }catch(err){console.error(err);$('#avatarUploadStatus').textContent='Ifoto ntiyoherejwe. Ongera ugerageze.';notify('Kohereza ifoto ntibyashobotse.');}
  finally{btn.disabled=!selectedAvatarFile;btn.textContent=selectedAvatarFile?'Ohereza ifoto':'Oherejwe';}
