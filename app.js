@@ -100,7 +100,7 @@ async function loadSocialFeed(){
  const box=$('#socialFeed'),bubbles=$('#socialStories');
  if(!supabase){box.innerHTML='<div class="feed-loading">Kugera ku nkuru ntibyashobotse. Ongera ugerageze.</div>';return;}
  try{
-  const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at,author_id,story_likes(count),story_comments(count)').eq('status','published').order('created_at',{ascending:false}).limit(30);
+  const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at,author_id,media_urls,story_likes(count),story_comments(count)').eq('status','published').order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   const {data:{session}}=await supabase.auth.getSession();
   const authorIds=[...new Set(data.map(x=>x.author_id).filter(Boolean))];
@@ -123,23 +123,54 @@ async function loadSocialFeed(){
    const like=document.createElement('button');like.type='button';like.className=likedIds.has(item.id)?'liked':'';like.dataset.action='like';like.textContent=likedIds.has(item.id)?'♥ Wakunze':'♡ Kunda';
    const comment=document.createElement('button');comment.type='button';comment.dataset.action='comments';comment.textContent='▢ Tanga igitekerezo';
    const share=document.createElement('button');share.type='button';share.dataset.action='share';share.textContent='↗ Sangiza';
-   actions.append(like,comment,share);post.append(meta,title,body,stats,actions);box.append(post);
+   actions.append(like,comment,share);post.append(meta,title,body);
+   const media=Array.isArray(item.media_urls)?item.media_urls:[];
+   if(media.length){const gallery=document.createElement('div');gallery.className='post-media-grid';media.forEach(file=>{if(!file?.url)return;let node;if(file.type==='video'){node=document.createElement('video');node.controls=true;node.preload='metadata';node.playsInline=true;}else{node=document.createElement('img');node.alt='Ifoto yasangijwe';node.loading='lazy';}node.src=file.url;gallery.append(node);});if(gallery.childElementCount)post.append(gallery);}
+   post.append(stats,actions);box.append(post);
   });
  }catch(e){box.innerHTML='<div class="feed-loading">Inkuru ntizabashije kugaragara ubu.</div>';console.error(e);}
 }
 $('#quickPrompt').addEventListener('click',()=>{const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#socialBody').focus(),250);});
-document.querySelectorAll('.media-shortcut').forEach(btn=>btn.addEventListener('click',()=>{const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});notify('Kuri ubu BOHOKA yemera inkuru zanditse. Amafoto na video biri gutegurwa.');}));
+document.querySelectorAll('.media-shortcut').forEach(btn=>btn.addEventListener('click',()=>{const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});$('#storyMediaInput').click();}));
 $('#startStory').addEventListener('click',()=>{$('#socialBody').focus();window.scrollTo({top:$('#socialComposer').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});});
 $('#startStory').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#socialBody').focus();}});
+let selectedStoryMedia=[];
+function renderStoryMediaPreview(){
+ const box=$('#storyMediaPreview');box.replaceChildren();
+ selectedStoryMedia.forEach((file,index)=>{const item=document.createElement('div');item.className='media-preview-item';let preview;if(file.type.startsWith('video/')){preview=document.createElement('video');preview.muted=true;preview.playsInline=true;preview.src=URL.createObjectURL(file);}else{preview=document.createElement('img');preview.alt='Ifoto wahisemo';preview.src=URL.createObjectURL(file);}const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Kuraho dosiye');remove.addEventListener('click',()=>{selectedStoryMedia.splice(index,1);renderStoryMediaPreview();});item.append(preview,remove);box.append(item);});
+ box.hidden=!selectedStoryMedia.length;
+}
+$('#storyMediaInput').addEventListener('change',e=>{
+ const incoming=Array.from(e.target.files||[]);const combined=[...selectedStoryMedia,...incoming];
+ const images=combined.filter(f=>f.type.startsWith('image/'));const videos=combined.filter(f=>f.type.startsWith('video/'));
+ if(combined.some(f=>!f.type.startsWith('image/')&&!f.type.startsWith('video/'))){notify('Hitamo amafoto cyangwa video gusa.');}
+ if(images.length>6||videos.length>2||combined.length>8){notify('Hitamo amafoto atarenze 6 na video zitarenze 2.');e.target.value='';return;}
+ const tooLarge=combined.find(f=>f.size>50*1024*1024);
+ if(tooLarge){notify('Buri foto cyangwa video ntigomba kurenza 50 MB.');e.target.value='';return;}
+ selectedStoryMedia=combined.filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/'));
+ renderStoryMediaPreview();e.target.value='';
+});
 $('#socialComposer').addEventListener('submit',async e=>{
  e.preventDefault();await supabaseReady;
  if(!supabase){notify('Serivisi ntiri kuboneka ubu.');return;}
  const {data:{user}}=await supabase.auth.getUser();
  if(!user){openAuthDialog();setAuthMode('login');notify('Banza winjire kugira ngo usangize inkuru.');return;}
- const body=$('#socialBody').value.trim();if(!body)return;
+ const body=$('#socialBody').value.trim();if(!body&&!selectedStoryMedia.length){notify('Andika inkuru cyangwa uhitemo ifoto/video.');return;}
  const btn=e.submitter;btn.disabled=true;
- try{const {error}=await supabase.from('stories').insert({author_id:user.id,title:body.slice(0,80),body,anonymous:$('#socialAnonymous').checked,status:'published'});if(error)throw error;$('#socialComposer').reset();$('#socialComposer').classList.remove('is-open');notify('Inkuru yawe yashyizwe ahagaragara neza!');}
- catch(err){notify('Ntibyoherejwe: '+(err.message||'ongera ugerageze.'));}
+ try{
+  const uploaded=[];
+  for(let i=0;i<selectedStoryMedia.length;i++){
+   const file=selectedStoryMedia[i];const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const path=user.id+'/'+Date.now()+'-'+i+'-'+crypto.randomUUID()+'.'+ext;
+   const {error:uploadError}=await supabase.storage.from('bohoka-media').upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {data:publicData}=supabase.storage.from('bohoka-media').getPublicUrl(path);
+   uploaded.push({url:publicData.publicUrl,type:file.type.startsWith('video/')?'video':'image',name:file.name});
+  }
+  const {error}=await supabase.from('stories').insert({author_id:user.id,title:(body||'Amafoto na video').slice(0,80),body,anonymous:$('#socialAnonymous').checked,status:'published',media_urls:uploaded});
+  if(error)throw error;
+  $('#socialComposer').reset();selectedStoryMedia=[];renderStoryMediaPreview();$('#socialComposer').classList.remove('is-open');notify('Inkuru yawe n’amafoto/video byashyizwe ahagaragara neza!');await loadSocialFeed();
+ }catch(err){notify('Ntibyoherejwe: '+(err.message||'ongera ugerageze.'));}
  finally{btn.disabled=false;}
 });
 $('#socialFeed').addEventListener('click',async e=>{
