@@ -131,7 +131,10 @@ async function loadSocialFeed(){
  }catch(e){box.innerHTML='<div class="feed-loading">Inkuru ntizabashije kugaragara ubu.</div>';console.error(e);}
 }
 $('#quickPrompt').addEventListener('click',()=>{const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#socialBody').focus(),250);});
-function openStoryComposer(){const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});}\nfunction chooseStoryMedia(kind){openStoryComposer();const input=$('#storyMediaInput');input.accept=kind==='image'?'image/*':kind==='video'?'video/*':'image/*,video/*';input.click();}\ndocument.querySelectorAll('[data-media-kind]').forEach(btn=>btn.addEventListener('click',()=>chooseStoryMedia(btn.dataset.mediaKind)));\ndocument.querySelectorAll('.media-shortcut').forEach(btn=>btn.addEventListener('click',()=>chooseStoryMedia(btn.classList.contains('photo-shortcut')?'image':'video')));
+function openStoryComposer(){const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});}
+function chooseStoryMedia(kind){openStoryComposer();const input=$('#storyMediaInput');input.accept=kind==='image'?'image/*':kind==='video'?'video/*':'image/*,video/*';input.click();}
+document.querySelectorAll('[data-media-kind]').forEach(btn=>btn.addEventListener('click',()=>chooseStoryMedia(btn.dataset.mediaKind)));
+document.querySelectorAll('.media-shortcut').forEach(btn=>btn.addEventListener('click',()=>chooseStoryMedia(btn.classList.contains('photo-shortcut')?'image':'video')));
 $('#startStory').addEventListener('click',()=>{$('#socialBody').focus();window.scrollTo({top:$('#socialComposer').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});});
 $('#startStory').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#socialBody').focus();}});
 let selectedStoryMedia=[];
