@@ -446,3 +446,6 @@ body{background:#f1f4f2}
 
 /* BOHOKA dating profile fields v39 */
 .dating-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 20px}.dating-field-grid label{display:flex;flex-direction:column;gap:7px;font-weight:750;color:#243b34;font-size:14px}.dating-field-grid select,.dating-field-grid input{width:100%;min-height:48px;border:1px solid #d8e2dc;border-radius:12px;padding:11px 13px;background:#fff;font:inherit;color:#263b34}.dating-field-grid select:focus,.dating-field-grid input:focus{outline:3px solid #b9d9cd;border-color:#367d66}.dating-field-grid input[readonly]{background:#f1f6f3;color:#557267}.dating-form>label{display:block;margin:14px 0}.dating-form>label select{width:100%;min-height:48px;border:1px solid #d8e2dc;border-radius:12px;padding:11px;background:#fff;font:inherit}@media(max-width:560px){.dating-field-grid{grid-template-columns:1fr;gap:12px}}
+
+/* BOHOKA install-app control v41 */
+.install-app-btn{white-space:nowrap;min-height:40px;border-radius:999px;padding:8px 13px;font-weight:750}@media(max-width:760px){.install-app-btn{font-size:12px;padding:7px 10px}}
