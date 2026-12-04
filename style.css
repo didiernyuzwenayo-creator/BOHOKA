@@ -328,3 +328,8 @@ body{background:#f1f4f2}
 .language-control select{border:0;outline:0;background:transparent;color:#25483d;font:700 12px system-ui;max-width:112px;cursor:pointer}
 .language-globe{font-size:17px}
 @media(max-width:700px){.language-control{height:35px;padding:0 7px;gap:3px}.language-control select{max-width:82px;font-size:11px}.language-globe{display:none}}
+
+/* Dating shortcut in the top stories strip */
+.dating-bubble{background:linear-gradient(155deg,#f8e3e9,#f7eee5);color:#87445d;text-decoration:none;flex-shrink:0;}
+.dating-bubble span{display:grid;place-items:center;background:#a94d70;color:#fff;border-radius:50%;width:36px;height:36px;font-size:22px;margin-bottom:8px;}
+.dating-bubble:focus-visible{outline:3px solid #a94d70;outline-offset:3px;}
