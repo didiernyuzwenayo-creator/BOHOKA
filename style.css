@@ -333,3 +333,10 @@ body{background:#f1f4f2}
 .dating-bubble{background:linear-gradient(155deg,#f8e3e9,#f7eee5);color:#87445d;text-decoration:none;flex-shrink:0;}
 .dating-bubble span{display:grid;place-items:center;background:#a94d70;color:#fff;border-radius:50%;width:36px;height:36px;font-size:22px;margin-bottom:8px;}
 .dating-bubble:focus-visible{outline:3px solid #a94d70;outline-offset:3px;}
+
+/* Clear, visible shortcut beside the story composer prompt */
+.composer-top{flex-wrap:wrap;}
+.find-partner-inline{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#fae8ee;color:#8b3455;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;}
+.find-partner-inline:focus-visible{outline:3px solid #a94d70;outline-offset:3px;}
+.delete-post-btn{margin-left:auto!important;color:#a33142!important;border:1px solid #f0cbd1!important;background:#fff7f8!important;border-radius:9px;padding:7px 10px;font-weight:700;}
+.delete-post-btn:disabled{opacity:.55;}
