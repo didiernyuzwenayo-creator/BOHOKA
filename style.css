@@ -313,3 +313,12 @@ body{background:#f1f4f2}
 .post-media-grid:has(>:only-child){grid-template-columns:1fr}
 .post-media-grid:has(>:only-child) img,.post-media-grid:has(>:only-child) video{max-height:560px}
 @media(max-width:420px){.post-media-grid img,.post-media-grid video{min-height:95px;max-height:300px}}
+
+/* v26: separate attach-photo and attach-video actions in the story composer */
+.attach-media-actions{display:flex;flex-wrap:wrap;gap:9px}
+.attach-media{border:0;font:700 13px system-ui;min-height:40px}
+.photo-attach{background:#eaf5ee;color:#258653}
+.video-attach{background:#fff0f2;color:#c94e63}
+.attach-media span{font-size:17px;line-height:1}
+.attach-media:focus-visible{outline:3px solid #8cc9a7;outline-offset:2px}
+@media(max-width:420px){.attach-media-actions{gap:7px}.attach-media{font-size:12px;padding:9px 11px}}
