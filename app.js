@@ -20,8 +20,8 @@ const $=s=>document.querySelector(s);const toast=$('#toast');let timer;let authM
 function notify(msg){toast.textContent=msg;toast.style.display='block';clearTimeout(timer);timer=setTimeout(()=>toast.style.display='none',5000)}
 $('#year').textContent=new Date().getFullYear();
 document.querySelectorAll('[data-topic-open]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openTopic(link.dataset.topicOpen);}));
-function openTopic(name){document.querySelectorAll('.topic-page').forEach(p=>p.hidden=true);const page=$('#topic-'+name);if(!page)return;document.querySelectorAll('.primary-intro,.primary-cards,.hero,.secondary-links,.forms,.safety').forEach(el=>el.hidden=true);page.hidden=false;history.replaceState(null,'','#topic-'+name);window.scrollTo({top:0,behavior:'smooth'});}
-function closeTopic(){document.querySelectorAll('.topic-page').forEach(p=>p.hidden=true);document.querySelectorAll('.primary-intro,.primary-cards,.hero,.secondary-links,.forms,.safety').forEach(el=>el.hidden=false);history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'});}
+function openTopic(name){document.querySelectorAll('.topic-page').forEach(p=>p.hidden=true);const page=$('#topic-'+name);if(!page)return;$('#socialHome').hidden=true;document.querySelectorAll('.primary-intro,.primary-cards,.hero,.secondary-links,.forms,.safety').forEach(el=>el.hidden=true);page.hidden=false;history.replaceState(null,'','#topic-'+name);window.scrollTo({top:0,behavior:'smooth'});}
+function closeTopic(){document.querySelectorAll('.topic-page').forEach(p=>p.hidden=true);$('#socialHome').hidden=false;document.querySelectorAll('.primary-intro,.primary-cards,.hero,.secondary-links,.forms,.safety').forEach(el=>el.hidden=false);history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-topic-back]').forEach(b=>b.addEventListener('click',closeTopic));
 $('#menuBtn').addEventListener('click',()=>{const opened=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(opened));});
 document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');}));
@@ -93,16 +93,19 @@ async function loadSocialFeed(){
   const {data,error}=await supabase.from('stories').select('id,title,body,anonymous,created_at,author_id,story_likes(count),story_comments(count)').eq('status','published').order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   const {data:{session}}=await supabase.auth.getSession();
+  const authorIds=[...new Set(data.map(x=>x.author_id).filter(Boolean))];
+  let profileMap={};
+  if(authorIds.length){const profiles=await supabase.from('profiles').select('id,display_name,username').in('id',authorIds);(profiles.data||[]).forEach(p=>profileMap[p.id]=p.display_name||p.username||'Umunyamuryango');}
   const likedIds=new Set();
   if(session&&data.length){const ids=data.map(x=>x.id);const r=await supabase.from('story_likes').select('story_id').eq('user_id',session.user.id).in('story_id',ids);(r.data||[]).forEach(x=>likedIds.add(x.story_id));}
   box.replaceChildren();bubbles.replaceChildren();
   if(!data.length){box.innerHTML='<div class="feed-loading">Nta nkuru irashyirwa ahagaragara ubu. Ba uwa mbere usangize BOHOKA inkuru yawe.</div>';bubbles.innerHTML='<span class="muted">Inkuru zizagaragara hano.</span>';return;}
-  data.slice(0,8).forEach(x=>{const el=document.createElement('div');el.className='story-mini';el.textContent=x.anonymous?'Inkuru mu ibanga':(x.title||'Inkuru nshya');bubbles.append(el);});
+  data.slice(0,8).forEach(x=>{const el=document.createElement('div');el.className='story-mini';el.textContent=(x.anonymous?'Inkuru mu ibanga · ':'')+((x.body||x.title||'Inkuru nshya').slice(0,58));bubbles.append(el);});
   data.forEach(item=>{
    const post=document.createElement('article');post.className='social-post';post.dataset.storyId=item.id;
    const meta=document.createElement('div');meta.className='post-meta';
    const avatar=document.createElement('div');avatar.className='post-avatar';avatar.textContent=item.anonymous?'?':'B';
-   const by=document.createElement('div');const name=document.createElement('div');name.className='post-by';name.textContent=item.anonymous?'Umunyamuryango wa BOHOKA':'Umunyamuryango wa BOHOKA';const time=document.createElement('div');time.className='post-time';time.textContent=new Date(item.created_at).toLocaleString('rw-RW',{dateStyle:'medium',timeStyle:'short'});by.append(name,time);meta.append(avatar,by);
+   const by=document.createElement('div');const name=document.createElement('div');name.className='post-by';name.textContent=item.anonymous?'Umunyamuryango wa BOHOKA':(profileMap[item.author_id]||'Umunyamuryango wa BOHOKA');const time=document.createElement('div');time.className='post-time';time.textContent=new Date(item.created_at).toLocaleString('rw-RW',{dateStyle:'medium',timeStyle:'short'});by.append(name,time);meta.append(avatar,by);
    const title=document.createElement('h3');title.className='post-title';title.textContent=item.title;
    const body=document.createElement('p');body.className='post-body';body.textContent=item.body;
    const stats=document.createElement('div');stats.className='post-stats';stats.innerHTML='<span>♡ '+(item.story_likes?.[0]?.count||0)+' bakunze</span><span>'+(item.story_comments?.[0]?.count||0)+' ibitekerezo</span>';
