@@ -117,6 +117,8 @@ async function loadSocialFeed(){
   });
  }catch(e){box.innerHTML='<div class="feed-loading">Inkuru ntizabashije kugaragara ubu.</div>';console.error(e);}
 }
+$('#quickPrompt').addEventListener('click',()=>{const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#socialBody').focus(),250);});
+document.querySelectorAll('.media-shortcut').forEach(btn=>btn.addEventListener('click',()=>{const composer=$('#socialComposer');composer.classList.add('is-open');composer.scrollIntoView({behavior:'smooth',block:'center'});notify('Kuri ubu BOHOKA yemera inkuru zanditse. Amafoto na video biri gutegurwa.');}));
 $('#startStory').addEventListener('click',()=>{$('#socialBody').focus();window.scrollTo({top:$('#socialComposer').getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});});
 $('#startStory').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#socialBody').focus();}});
 $('#socialComposer').addEventListener('submit',async e=>{
@@ -126,7 +128,7 @@ $('#socialComposer').addEventListener('submit',async e=>{
  if(!user){openAuthDialog();setAuthMode('login');notify('Banza winjire kugira ngo usangize inkuru.');return;}
  const body=$('#socialBody').value.trim();if(!body)return;
  const btn=e.submitter;btn.disabled=true;
- try{const {error}=await supabase.from('stories').insert({author_id:user.id,title:body.slice(0,80),body,anonymous:$('#socialAnonymous').checked,status:'pending'});if(error)throw error;$('#socialComposer').reset();notify('Inkuru yawe yakiriwe. Izagaragara nyuma yo gusuzumwa.');}
+ try{const {error}=await supabase.from('stories').insert({author_id:user.id,title:body.slice(0,80),body,anonymous:$('#socialAnonymous').checked,status:'pending'});if(error)throw error;$('#socialComposer').reset();$('#socialComposer').classList.remove('is-open');notify('Inkuru yawe yakiriwe. Izagaragara nyuma yo gusuzumwa.');}
  catch(err){notify('Ntibyoherejwe: '+(err.message||'ongera ugerageze.'));}
  finally{btn.disabled=false;}
 });
