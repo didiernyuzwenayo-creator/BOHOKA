@@ -322,3 +322,9 @@ body{background:#f1f4f2}
 .attach-media span{font-size:17px;line-height:1}
 .attach-media:focus-visible{outline:3px solid #8cc9a7;outline-offset:2px}
 @media(max-width:420px){.attach-media-actions{gap:7px}.attach-media{font-size:12px;padding:9px 11px}}
+
+/* v30 bilingual language selector */
+.language-control{display:flex;align-items:center;gap:6px;padding:0 10px;height:40px;border:1px solid #dce7e0;border-radius:22px;background:#f6faf7;color:#176b60;font:700 12px system-ui;white-space:nowrap}
+.language-control select{border:0;outline:0;background:transparent;color:#25483d;font:700 12px system-ui;max-width:112px;cursor:pointer}
+.language-globe{font-size:17px}
+@media(max-width:700px){.language-control{height:35px;padding:0 7px;gap:3px}.language-control select{max-width:82px;font-size:11px}.language-globe{display:none}}
