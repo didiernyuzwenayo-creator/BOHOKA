@@ -457,3 +457,26 @@ body{background:#f1f4f2}
 #topic-dating .choice-group input{width:18px;min-height:18px;flex:0 0 18px;accent-color:#8b3c5a}
 #topic-dating .choice-group label:has(input:checked){border-color:#c77f99;background:#fff3f7;color:#71334e}
 @media(max-width:650px){#topic-dating .choice-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}#topic-dating .choice-group label{font-size:12px;padding:8px 7px}}
+
+/* v44: mandatory account entry before BOHOKA content */
+body.auth-locked{overflow:hidden}
+body.auth-locked>*:not(#authDialog){display:none!important}
+body.auth-locked #authDialog{display:block;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));max-height:88vh;overflow:auto;margin:0;border:1px solid #e2ebe5;border-radius:24px;padding:26px;background:#fff;box-shadow:0 25px 90px #102c2555;z-index:9999}
+body.auth-locked #authDialog::backdrop{background:#102c25e8}
+body.auth-locked #authDialog .close{display:none}
+.dating-discover{margin:20px 0;padding:22px}
+.dating-discover-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.dating-discover-head h2{margin:2px 0 6px}
+.dating-candidates-list{display:grid;gap:14px}
+.dating-candidate-card{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:15px;border:1px solid #e5eae6;border-radius:18px;background:#fff}
+.dating-candidate-photo{width:130px;height:150px;object-fit:cover;border-radius:14px;background:#eef4f0}
+.dating-candidate-details h3{margin:0 0 5px}
+.dating-candidate-details p{margin:5px 0;line-height:1.5}
+.dating-score{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#edf6f0;color:#23634f;font-size:12px;font-weight:800}
+.dating-candidate-actions{display:flex;gap:9px;margin-top:8px}
+.dating-candidate-actions button{min-height:42px;padding:8px 16px}
+.dating-matches-list{display:grid;gap:9px;margin-bottom:14px}
+.dating-match-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#fff1f5}
+.dating-match-row img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.dating-match-row small{display:block;color:#718078}
+@media(max-width:560px){.dating-discover-head{align-items:stretch;flex-direction:column}.dating-discover-head .btn{width:100%}.dating-candidate-card{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:10px}.dating-candidate-photo{width:88px;height:110px}.dating-candidate-actions{flex-direction:column}.dating-candidate-actions button{width:100%}}
