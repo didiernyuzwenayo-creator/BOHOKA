@@ -38,7 +38,7 @@ async function updateQuickAvatar(session){
 $('#quickAvatar').addEventListener('click',openProfile);
 function refreshAuthButtons(session){
  currentSession=session;
- document.body.classList.toggle('auth-locked',!session);
+ document.body.classList.remove('auth-pending');document.body.classList.toggle('auth-locked',!session);
  const loginBtn=$('#loginTop'),signupBtn=$('#signupTop');
  if(loginBtn)loginBtn.hidden=!!session;
  if(signupBtn)signupBtn.hidden=!!session;
@@ -55,7 +55,7 @@ document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('c
 }));
 $('#closeAuth').addEventListener('click',()=>{if(currentSession)$('#authDialog').close();});
 $('#authDialog').addEventListener('cancel',e=>{if(!currentSession)e.preventDefault();});
-function openAuthDialog(){const d=$('#authDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else{d.setAttribute('open','');d.style.display='block';}}
+function openAuthDialog(){const d=$('#authDialog');if(typeof d.showModal==='function'){if(d.open&&d.matches?.(':modal'))return;if(d.open)d.close();d.showModal();}else{d.setAttribute('open','');d.style.display='block';}}
 function setAuthMode(mode){
  authMode=mode;
  $('#authForm').hidden=false;
@@ -199,7 +199,7 @@ async function loadDatingCandidates(){
   const place=document.createElement('p');place.className='muted';place.textContent=[person.city,person.employment_status,person.relationship_status].filter(Boolean).join(' · ');
   const bio=document.createElement('p');bio.textContent=person.bio||'Nta bisobanuro yanditse.';
   const interests=document.createElement('small');interests.textContent=person.interests?'Akunda: '+person.interests:'';
-  const score=document.createElement('span');score.className='dating-score';score.textContent='Ibyo muhuriyeho: '+person.match_score+'%';
+  const score=document.createElement('span');score.className='dating-score';score.textContent='Ibyo muhuriyeho: '+person.match_score+' amanota';
   const actions=document.createElement('div');actions.className='dating-candidate-actions';
   const like=document.createElement('button');like.type='button';like.className='btn';like.textContent='❤️ Kunda';
   const pass=document.createElement('button');pass.type='button';pass.className='outline';pass.textContent='Simbuka';
