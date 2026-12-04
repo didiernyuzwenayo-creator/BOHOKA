@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#155e55"><meta name="description" content="BOHOKA — Sangiza inkuru yawe, gisha inama, cyangwa ushake umukunzi. Aho umutima uvugira."><meta name="theme-color" content="#155e55"><meta property="og:title" content="BOHOKA — Nturi wenyine"><meta property="og:description" content="Vuga ibikuri ku mutima, ubone ugutega amatwi."><meta property="og:type" content="website">
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=38">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=39">
 <title>BOHOKA | Nturi wenyine</title>
 </head>
 <body>
@@ -66,8 +66,19 @@
  <div class="dating-editor panel" id="datingOwnPanel" hidden>
   <h2>Umwirondoro wawe</h2><p class="muted">Amakuru yawe abikwa kuri konti yawe. Ntushyiremo nimero ya telefoni cyangwa aderesi irambuye.</p>
   <form id="datingOwnForm" class="dating-form">
+   <div class="dating-field-grid">
+    <label>1. Imyaka<input id="datingAgeDisplay" type="text" readonly aria-readonly="true" placeholder="Igenwa n'itariki y'amavuko"></label>
+    <label>2. Aho utuye<select id="datingCity" required><option value="">Hitamo aho utuye</option><option>Kigali</option><option>Intara y'Amajyaruguru</option><option>Intara y'Amajyepfo</option><option>Intara y'Iburasirazuba</option><option>Intara y'Iburengerazuba</option><option>Mu mahanga</option></select></label>
+    <label>3. Ufite akazi?<select id="datingEmployment" required><option value="">Hitamo</option><option value="Employed">Yego, mfite akazi</option><option value="Self-employed">Nikorera</option><option value="Unemployed">Oya, nta kazi mfite</option><option value="Student">Ndi umunyeshuri</option><option value="Other">Ikindi</option></select></label>
+    <label>4. Uburebure (meters)<select id="datingHeight"><option value="">Hitamo</option><option value="1.40">1.40 m</option><option value="1.45">1.45 m</option><option value="1.50">1.50 m</option><option value="1.55">1.55 m</option><option value="1.60">1.60 m</option><option value="1.65">1.65 m</option><option value="1.70">1.70 m</option><option value="1.75">1.75 m</option><option value="1.80">1.80 m</option><option value="1.85">1.85 m</option><option value="1.90">1.90 m</option><option value="1.95">1.95 m</option><option value="2.00">2.00 m</option><option value="2.05">2.05 m</option><option value="2.10">2.10 m</option><option value="2.15">2.15 m</option><option value="2.20">2.20 m</option><option value="2.25">2.25 m</option><option value="2.30">2.30 m</option><option value="2.35">2.35 m</option><option value="2.40">2.40 m</option></select></label>
+    <label>5. Ibiro (kg)<select id="datingWeight"><option value="">Hitamo</option><option value="40">40 kg</option><option value="45">45 kg</option><option value="50">50 kg</option><option value="55">55 kg</option><option value="60">60 kg</option><option value="65">65 kg</option><option value="70">70 kg</option><option value="75">75 kg</option><option value="80">80 kg</option><option value="85">85 kg</option><option value="90">90 kg</option><option value="95">95 kg</option><option value="100">100 kg</option><option value="105">105 kg</option><option value="110">110 kg</option><option value="115">115 kg</option><option value="120">120 kg</option><option value="125">125 kg</option><option value="130">130 kg</option><option value="135">135 kg</option><option value="140">140 kg</option><option value="145">145 kg</option><option value="150">150 kg</option><option value="160">160 kg cyangwa hejuru</option></select></label>
+    <label>6. Status<select id="datingRelationship" required><option value="">Hitamo</option><option value="Single">Single (Ingaragu)</option><option value="Married">Married (Warashatse)</option><option value="Divorced">Divorced (Watandukanye n’uwo mwashakanye)</option><option value="Widowed">Widowed (Umupfakazi)</option><option value="Separated">Separated (Mutandukanye ariko mutaratana burundu)</option></select></label>
+    <label>7. Ibara ukunda<select id="datingColor"><option value="">Hitamo</option><option>Umweru</option><option>Umukara</option><option>Ubururu</option><option>Umutuku</option><option>Icyatsi kibisi</option><option>Umuhondo</option><option>Umutuku wijimye</option><option>Andi mabara</option></select></label>
+    <label>8. Ufite umwana?<select id="datingChildren"><option value="">Hitamo</option><option value="true">Yego</option><option value="false">Oya</option><option value="unknown">Sinshaka kubivuga</option></select></label>
+    <label>9. Unywa inzoga?<select id="datingAlcohol"><option value="">Hitamo</option><option value="true">Yego</option><option value="false">Oya</option><option value="unknown">Rimwe na rimwe / Sinshaka kubivuga</option></select></label>
+    <label>10. Unywa itabi?<select id="datingSmoking"><option value="">Hitamo</option><option value="true">Yego</option><option value="false">Oya</option><option value="unknown">Rimwe na rimwe / Sinshaka kubivuga</option></select></label>
+   </div>
    <label>Igitsina cyawe<select id="datingGender" required><option value="">Hitamo</option><option value="Umugabo">Umugabo</option><option value="Umugore">Umugore</option><option value="Ikindi">Ikindi / Sinshaka kubivuga</option></select></label>
-   <label>Aho utuye (Umujyi/Akarere)<input id="datingCity" maxlength="100" placeholder="Urugero: Kigali"></label>
    <label>Vuga muri make uwo uri we<textarea id="datingBio" rows="4" maxlength="1000" placeholder="Andika ibikuranga..."></textarea></label>
    <label>Ibintu ukunda n'ibyo ukunda gukora<textarea id="datingInterests" rows="3" maxlength="1000" placeholder="Urugero: gusoma, siporo, umuziki..."></textarea></label>
    <button class="btn" type="submit">Bika umwirondoro wawe</button>
@@ -191,5 +202,5 @@
 })();
 </script>
 
-<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=38"></script>
+<div id="toast" role="status" aria-live="polite"></div><script defer src="app.js?v=39"></script>
 </body></html>
