@@ -119,7 +119,7 @@ document.querySelectorAll('[data-dating-form]').forEach(button=>button.addEventL
 }));
 async function saveDatingProfile(values,form){
  const session=await requireSession();if(!session)return;
- const {error}=await supabase.from('dating_profiles').upsert({user_id:session.user.id,...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ const meta=session.user.user_metadata||{};const {error}=await supabase.from('dating_profiles').upsert({user_id:session.user.id,display_name:meta.display_name||meta.username||'Umunyamuryango wa BOHOKA',...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error){console.error(error);notify('Ntibyashobotse kubika umwirondoro. Ongera ugerageze.');return;}
  notify('Umwirondoro wabitswe neza.');form.querySelector('button[type="submit"]').blur();
 }
