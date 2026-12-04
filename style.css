@@ -449,3 +449,11 @@ body{background:#f1f4f2}
 
 /* BOHOKA install-app control v41 */
 .install-app-btn{white-space:nowrap;min-height:40px;border-radius:999px;padding:8px 13px;font-weight:750}@media(max-width:760px){.install-app-btn{font-size:12px;padding:7px 10px}}
+
+/* v43: all partner preference questions use selectable choices */
+#topic-dating .choice-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:0;padding:16px;border:1px solid #e1d6db;border-radius:14px;background:#fff}
+#topic-dating .choice-group legend{padding:0 7px;font-weight:800;color:#4b3b43;font-size:14px}
+#topic-dating .choice-group label{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border:1px solid #edf0ed;border-radius:10px;background:#fbfdfb;font-size:13px;font-weight:600;cursor:pointer}
+#topic-dating .choice-group input{width:18px;min-height:18px;flex:0 0 18px;accent-color:#8b3c5a}
+#topic-dating .choice-group label:has(input:checked){border-color:#c77f99;background:#fff3f7;color:#71334e}
+@media(max-width:650px){#topic-dating .choice-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}#topic-dating .choice-group label{font-size:12px;padding:8px 7px}}
