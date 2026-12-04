@@ -38,21 +38,23 @@ async function updateQuickAvatar(session){
 $('#quickAvatar').addEventListener('click',openProfile);
 function refreshAuthButtons(session){
  currentSession=session;
- updateQuickAvatar(session);
- // Once signed in, remove sign-in/sign-up prompts from the page.
- const loginBtn=$('#loginTop');
- const signupBtn=$('#signupTop');
+ document.body.classList.toggle('auth-locked',!session);
+ const loginBtn=$('#loginTop'),signupBtn=$('#signupTop');
  if(loginBtn)loginBtn.hidden=!!session;
  if(signupBtn)signupBtn.hidden=!!session;
  document.querySelectorAll('[data-auth-action]').forEach(btn=>{btn.hidden=!!session;});
  document.querySelectorAll('[data-auth]').forEach(btn=>btn.textContent=session?'Konti yanjye':'Iyandikishe');
+ const close=$('#closeAuth');if(close)close.hidden=!session;
+ if(session){updateQuickAvatar(session);const dialog=$('#authDialog');if(dialog.open)dialog.close();}
+ else{setAuthMode('login');openAuthDialog();}
 }
 document.querySelectorAll('[data-auth-action]').forEach(b=>b.addEventListener('click',e=>{
  e.preventDefault();$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
  setAuthMode(b.dataset.authAction);
  openAuthDialog();
 }));
-$('#closeAuth').addEventListener('click',()=>$('#authDialog').close());
+$('#closeAuth').addEventListener('click',()=>{if(currentSession)$('#authDialog').close();});
+$('#authDialog').addEventListener('cancel',e=>{if(!currentSession)e.preventDefault();});
 function openAuthDialog(){const d=$('#authDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else{d.setAttribute('open','');d.style.display='block';}}
 function setAuthMode(mode){
  authMode=mode;
@@ -67,6 +69,7 @@ function setAuthMode(mode){
  $('#authToggle').hidden=false;
  $('#authToggle').textContent=mode==='login'?'Nta konti ufite? Iyandikishe':'Usanzwe ufite konti? Injira';
  $('#authMessage').textContent='';
+ $('#closeAuth').hidden=!currentSession;
 }
 $('#authToggle').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
 $('#showPassword').addEventListener('change',e=>{$('#authPassword').type=e.target.checked?'text':'password'});
@@ -85,11 +88,11 @@ $('#authForm').addEventListener('submit',async e=>{
    const signupPayload={email,password,options:{data:{username,display_name:username,age},emailRedirectTo:location.origin+location.pathname}};
    const {data,error}=supabase?await supabase.auth.signUp(signupPayload):{data:await authRest('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password,data:{username,display_name:username,age}}),error:null};
    if(error)throw error;
-   if(data.session){$('#authDialog').close();notify('Konti yawe yafunguwe neza.');}
+   if(data.session){refreshAuthButtons(data.session);$('#authDialog').close();notify('Konti yawe yafunguwe neza.');}
    else{$('#authForm').hidden=true;$('#authToggle').hidden=true;$('#authTitle').textContent='Emeza email yawe';$('#authMessage').textContent='Kwiyandikisha byakiriwe neza. Twohereje email yo kwemeza konti yawe. Fungura email yawe, ukande ku murongo wo kwemeza, hanyuma ugaruke kuri BOHOKA winjire. Nta kindi usabwa hano.';notify('Reba muri email yawe kugira ngo wemeze konti.');}
   }else{
    const {error}=supabase?await supabase.auth.signInWithPassword({email,password}):{error:null,...(await authRest('token?grant_type=password',{email,password}))};
-   if(error)throw error;$('#authDialog').close();notify('Winjiye muri BOHOKA.');
+   if(error)throw error;const {data:{session}}=await supabase.auth.getSession();refreshAuthButtons(session);$('#authDialog').close();notify('Winjiye muri BOHOKA.');
   }
  }catch(err){const raw=String(err?.message||'');const low=raw.toLowerCase();$('#authMessage').textContent=low.includes('invalid login credentials')?'Email cyangwa ijambo ry’ibanga si byo. Ongera ugerageze.':low.includes('email not confirmed')?'Banza wemeze konti ukoresheje email twakwoherereje.':low.includes('user already registered')?'Iyi email isanzwe ifite konti. Hitamo Injira cyangwa ukoreshe indi email.':low.includes('redirect_to')?'Aderesi BOHOKA igarukiraho ntiremererwa muri Supabase. Turimo kuyitunganya; gerageza nyuma.':low.includes('email rate limit')?'BOHOKA yohereje email nyinshi mu gihe gito. Tegereza gato wongere ugerageze.':low.includes('failed to fetch')||low.includes('network')?'Internet cyangwa serivisi yo kwinjira ntiboneka. Fungura Chrome, genzura internet wongere ugerageze.':raw||'Habaye ikibazo. Ongera ugerageze.'}
  finally{$('#authSubmit').disabled=false}
@@ -139,6 +142,7 @@ async function initDatingArea(){
 async function loadDatingProfile(userId){
  const {data,error}=await supabase.from('dating_profiles').select('*').eq('user_id',userId).maybeSingle();
  if(error){console.error(error);notify('Ntitwashoboye kuzana imyirondoro yawe.');return;}
+ $('#datingDiscoverPanel').hidden=!data;
  if(data){
   $('#datingGender').value=data.gender||'';$('#datingCity').value=data.city||data.region||'';$('#datingBio').value=data.bio||'';$('#datingInterests').value=data.interests||'';
   $('#datingEmployment').value=data.employment_status||'';$('#datingHeight').value=data.height_m==null?'':String(Number(data.height_m).toFixed(2));$('#datingWeight').value=data.weight_kg==null?'':String(Number(data.weight_kg));$('#datingRelationship').value=data.relationship_status||'';$('#datingColor').value=data.favorite_color||'';
@@ -156,15 +160,56 @@ document.querySelectorAll('[data-dating-form]').forEach(button=>button.addEventL
 async function saveDatingProfile(values,form){
  const session=await requireSession();if(!session)return;
  const meta=session.user.user_metadata||{};
- const {error}=await supabase.from('dating_profiles').upsert({user_id:session.user.id,display_name:meta.display_name||meta.username||'Umunyamuryango wa BOHOKA',...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ const payload={user_id:session.user.id,display_name:meta.display_name||meta.username||'Umunyamuryango wa BOHOKA',...values,updated_at:new Date().toISOString()};if(form.id==='datingOwnForm')payload.visible=true;const {error}=await supabase.from('dating_profiles').upsert(payload,{onConflict:'user_id'});
  if(error){console.error(error);notify('Ntibyashobotse kubika umwirondoro. Ongera ugerageze.');return;}
- notify('Umwirondoro wabitswe neza.');form.querySelector('button[type="submit"]').blur();if(form.id==='datingOwnForm'){$('#datingOwnPanel').hidden=true;$('#datingOptions').scrollIntoView({behavior:'smooth',block:'start'});}
+ notify('Umwirondoro wabitswe neza.');form.querySelector('button[type="submit"]').blur();if(form.id==='datingOwnForm'){$('#datingOwnPanel').hidden=true;$('#datingDiscoverPanel').hidden=false;$('#datingOptions').scrollIntoView({behavior:'smooth',block:'start'});}
 }
 $('#datingOwnForm').addEventListener('submit',async e=>{e.preventDefault();await saveDatingProfile({gender:$('#datingGender').value,city:$('#datingCity').value,bio:$('#datingBio').value.trim(),interests:$('#datingInterests').value.trim(),employment_status:$('#datingEmployment').value,height_m:$('#datingHeight').value?Number($('#datingHeight').value):null,weight_kg:$('#datingWeight').value?Number($('#datingWeight').value):null,relationship_status:$('#datingRelationship').value,favorite_color:$('#datingColor').value,has_children:$('#datingChildren').value===''||$('#datingChildren').value==='unknown'?null:$('#datingChildren').value==='true',drinks_alcohol:$('#datingAlcohol').value===''||$('#datingAlcohol').value==='unknown'?null:$('#datingAlcohol').value==='true',smokes:$('#datingSmoking').value===''||$('#datingSmoking').value==='unknown'?null:$('#datingSmoking').value==='true'},e.currentTarget);});
 function optionalPreferenceBool(value){return value===''?'unknown':value;}
  function setChoiceGroup(id,stored){const selected=new Set(String(stored||'').split(',').map(v=>v.trim()).filter(Boolean));document.querySelectorAll('#'+id+' input[type="checkbox"]').forEach(input=>input.checked=selected.has(input.value));}
  function getChoiceGroup(id){return Array.from(document.querySelectorAll('#'+id+' input[type="checkbox"]:checked')).map(input=>input.value).join(', ');}
 $('#datingWantedForm').addEventListener('submit',async e=>{e.preventDefault();const min=Number($('#datingMinAge').value),max=Number($('#datingMaxAge').value);const hmin=$('#datingPreferredHeightMin').value?Number($('#datingPreferredHeightMin').value):null,hmax=$('#datingPreferredHeightMax').value?Number($('#datingPreferredHeightMax').value):null;if(min<18||max>100||min>max){notify('Imyaka igomba kuba hagati ya 18 na 100, kandi imyaka yo hasi ntirenze iyo hejuru.');return;}if(hmin!==null&&hmax!==null&&hmin>hmax){notify('Uburebure bwo hasi ntibushobora kurenga ubwo hejuru.');return;}const boolPref=id=>$('#'+id).value===''?null:$('#'+id).value==='true';await saveDatingProfile({preferred_gender:$('#datingPreferredGender').value,min_age:min,max_age:max,preferred_location:$('#datingPreferredLocation').value.trim(),preferred_height_min:hmin,preferred_height_max:hmax,preferred_employment:$('#datingPreferredEmployment').value,preferred_relationship_status:$('#datingPreferredRelationship').value,preferred_has_children:boolPref('datingPreferredChildren'),preferred_drinks_alcohol:boolPref('datingPreferredAlcohol'),preferred_smokes:boolPref('datingPreferredSmoking'),preferred_education:$('#datingPreferredEducation').value,preferred_relationship_goal:$('#datingPreferredGoal').value,preferred_interests:getChoiceGroup('datingPreferredInterestChoices'),preferred_traits:getChoiceGroup('datingPreferredTraitChoices')},e.currentTarget);});
+
+async function loadDatingMatches(){
+ const box=$('#datingMatchesList');if(!box)return;box.replaceChildren();
+ const {data,error}=await supabase.rpc('dating_my_matches');
+ if(error){console.warn(error);return;}
+ if(!data?.length)return;
+ const title=document.createElement('h3');title.textContent='Mwamaze guhuzwa ❤️';box.append(title);
+ data.forEach(person=>{const row=document.createElement('div');row.className='dating-match-row';
+  const img=document.createElement('img');img.alt='';img.src=person.avatar_url||'./icon.svg';
+  const name=document.createElement('b');name.textContent=person.display_name||'Umunyamuryango';
+  const city=document.createElement('small');city.textContent=person.city||'';
+  const info=document.createElement('div');info.append(name,city);row.append(img,info);box.append(row);
+ });
+}
+async function loadDatingCandidates(){
+ const box=$('#datingCandidatesList');if(!box)return;box.innerHTML='<p class="muted">Turimo gushaka abantu mwahuye...</p>';
+ const {data,error}=await supabase.rpc('dating_candidates');
+ if(error){console.error(error);box.textContent='Ntitwashoboye kubona abantu mwahuye. Banza wuzuze kandi ubike imyirondoro yanyu yombi.';return;}
+ const passed=new Set(JSON.parse(localStorage.getItem('bohoka-dating-passed')||'[]'));
+ const people=(data||[]).filter(p=>!passed.has(p.user_id));
+ box.replaceChildren();
+ if(!people.length){box.innerHTML='<p class="muted">Nta muntu uhuye n’ibyo mwifuza bombi uraboneka ubu. Ongera ugerageze nyuma.</p>';return;}
+ people.forEach(person=>{
+  const card=document.createElement('article');card.className='dating-candidate-card';
+  const photo=document.createElement('img');photo.className='dating-candidate-photo';photo.alt='Ifoto y’umwirondoro';photo.src=person.avatar_url||'./icon.svg';
+  const details=document.createElement('div');details.className='dating-candidate-details';
+  const heading=document.createElement('h3');heading.textContent=(person.display_name||'Umunyamuryango')+' · '+person.age;
+  const place=document.createElement('p');place.className='muted';place.textContent=[person.city,person.employment_status,person.relationship_status].filter(Boolean).join(' · ');
+  const bio=document.createElement('p');bio.textContent=person.bio||'Nta bisobanuro yanditse.';
+  const interests=document.createElement('small');interests.textContent=person.interests?'Akunda: '+person.interests:'';
+  const score=document.createElement('span');score.className='dating-score';score.textContent='Ibyo muhuriyeho: '+person.match_score+'%';
+  const actions=document.createElement('div');actions.className='dating-candidate-actions';
+  const like=document.createElement('button');like.type='button';like.className='btn';like.textContent='❤️ Kunda';
+  const pass=document.createElement('button');pass.type='button';pass.className='outline';pass.textContent='Simbuka';
+  like.addEventListener('click',async()=>{like.disabled=true;const {data,error}=await supabase.rpc('dating_like_member',{target_user_id:person.user_id});if(error){console.error(error);notify('Like ntiyoherejwe. Ongera ugerageze.');like.disabled=false;return;}card.remove();notify(data?'Murahuye! Nawe yagukunze. ❤️':'Like yoherejwe. Niba nawe agukunze, muzahuzwa.');await loadDatingMatches();});
+  pass.addEventListener('click',()=>{passed.add(person.user_id);localStorage.setItem('bohoka-dating-passed',JSON.stringify([...passed]));card.remove();});
+  actions.append(like,pass);details.append(heading,place,bio,interests,score,actions);card.append(photo,details);box.append(card);
+ });
+}
+$('#datingDiscoverBtn')?.addEventListener('click',async()=>{const session=await requireSession();if(!session)return;await loadDatingCandidates();await loadDatingMatches();});
+
 async function loadSocialFeed(){
  await supabaseReady;
  const box=$('#socialFeed'),bubbles=$('#socialStories');
