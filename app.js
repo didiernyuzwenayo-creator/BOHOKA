@@ -3,7 +3,7 @@ async function loadSupabaseLibrary(){
  if(window.supabase?.createClient)return true;
  const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
  for(const src of urls){
-  try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error('Library load failed'));document.head.appendChild(s);setTimeout(()=>reject(new Error('Library timeout')),5000);});if(window.supabase?.createClient)return true;}catch(_){}
+  try{await new Promise((resolve,reject)=>{const script=document.createElement('script');let settled=false;const timeout=setTimeout(()=>{if(settled)return;settled=true;script.remove();reject(new Error('Library timeout'));},2500);script.src=src;script.async=true;script.onload=()=>{if(settled)return;settled=true;clearTimeout(timeout);resolve();};script.onerror=()=>{if(settled)return;settled=true;clearTimeout(timeout);reject(new Error('Library load failed'));};document.head.appendChild(script);});if(window.supabase?.createClient)return true;}catch(_){}
  }
  return !!window.supabase?.createClient;
 }
