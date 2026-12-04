@@ -191,3 +191,40 @@ body{background:#f1f4f2}
  .top{height:66px}
  .social-home{min-height:calc(100vh - 66px)}
 }
+
+
+/* v19: BOHOKA's original social header inspired by the supplied reference */
+.top{height:78px;padding:0 clamp(14px,3vw,34px);display:flex;justify-content:space-between;gap:16px;background:#fff;border-bottom:1px solid #e4e8e6;box-shadow:0 2px 10px #1d332b0b}
+.top>.brand{flex:0 0 auto}
+.top .mark{width:48px;height:48px;border-radius:50%;font-size:27px;background:#176b60}
+.top nav{margin-left:auto;margin-right:auto}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn,.profile-chip{width:48px;height:48px;border:0;border-radius:50%;background:#f0f2f3;color:#34433d;font-size:24px;display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover,.profile-chip:hover{background:#e5ece8}
+.notification-btn{position:relative}
+.notification-btn:after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;background:#d43e50;border:2px solid white;border-radius:50%}
+.profile-chip{background:#e5eee8;color:#155e55;font-weight:850;position:relative}
+.profile-chip span{position:absolute;right:-2px;bottom:-1px;border:2px solid white;background:#fff;border-radius:50%;font-size:10px;width:18px;height:18px;display:grid;place-items:center}
+.social-quickbar{height:92px;background:#fff;border-bottom:1px solid #e6ebe8;display:flex;align-items:center;gap:12px;padding:12px clamp(16px,3vw,36px);box-shadow:0 3px 12px #203b3008}
+.quick-avatar{width:50px;height:50px;flex:0 0 50px;border-radius:50%;display:grid;place-items:center;background:#176b60;color:#fff;font-size:23px;font-weight:850}
+.quick-prompt{height:52px;min-width:0;flex:1;border:0;border-radius:30px;background:#f0f2f5;text-align:left;padding:0 20px;color:#65716c;font:20px/1.2 system-ui;cursor:pointer}
+.media-shortcut{border:0;background:transparent;font-size:27px;width:42px;height:46px;cursor:pointer;border-radius:12px}
+.video-shortcut{color:#d94c61}.photo-shortcut{color:#3b9b69}.story-shortcut{color:#db5a78}
+.social-home{padding-top:22px}
+.social-welcome,.stories-strip{display:none!important}
+.social-center>.composer{display:none}
+.social-center>.composer.is-open{display:block}
+@media(max-width:700px){
+ .top{height:66px;padding:0 12px;gap:8px}
+ .top .mark{width:42px;height:42px}
+ .top nav{display:none}
+ .top-actions{gap:6px}
+ .top-actions .icon-btn,.top-actions .profile-chip{width:40px;height:40px;font-size:20px}
+ .top-actions .outline,.top-actions>.btn{display:none}
+ .social-quickbar{height:78px;padding:10px 12px;gap:8px}
+ .quick-avatar{width:42px;height:42px;flex-basis:42px}
+ .quick-prompt{height:46px;font-size:15px;padding:0 14px}
+ .media-shortcut{width:30px;font-size:22px}
+ .social-home{padding-top:12px}
+}
+@media(max-width:390px){.top-actions{gap:4px}.top-actions .icon-btn{width:35px;height:35px}.social-quickbar{gap:5px}.media-shortcut{width:27px}}
