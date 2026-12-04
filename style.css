@@ -285,3 +285,11 @@ body{background:#f1f4f2}
 .media-shortcut:hover{background:#f1f5f2}
 .icon-btn:focus-visible,.media-shortcut:focus-visible{outline:3px solid #8cc9a7;outline-offset:2px}
 @media(max-width:700px){.media-shortcut{width:32px;height:40px}.media-shortcut svg{width:23px;height:23px}}
+
+.avatar-upload-area{display:grid;justify-items:center;gap:10px;padding:18px 12px 8px;border-bottom:1px solid #edf1ee}
+.profile-avatar-preview{width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #e5f0e9;background:#f2f5f3}
+.avatar-pick{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.avatar-upload-area small{font-size:11px;color:#77857d;text-align:center}
+.avatar-save{min-width:150px}
+#avatarUploadStatus{font-size:12px;min-height:18px;text-align:center}
+.post-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
