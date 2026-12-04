@@ -96,30 +96,64 @@ $('#authForm').addEventListener('submit',async e=>{
 });
 
 async function initDatingArea(){
+ await supabaseReady;
  const session=await requireSession();if(!session)return;
+ const ageGate=$('#datingAgeGate'),options=$('#datingOptions');
+ ageGate.hidden=true;options.hidden=true;
+ $('#datingOwnPanel').hidden=true;$('#datingWantedPanel').hidden=true;
  const {data:profile,error}=await supabase.from('profiles').select('birth_date').eq('id',session.user.id).maybeSingle();
  if(error){notify('Ntitwashoboye kugenzura imyaka yawe.');return;}
+ let birthDate=profile?.birth_date||null;
  let age=null;
- if(profile?.birth_date){const born=new Date(profile.birth_date+'T00:00:00');const now=new Date();age=now.getFullYear()-born.getFullYear();if(now.getMonth()<born.getMonth()||(now.getMonth()===born.getMonth()&&now.getDate()<born.getDate()))age--;}
- if(age===null)age=Number(session.user.user_metadata?.age||0);
- if(age<18){$('#datingOptions').hidden=true;$('.dating-safety').textContent='Iki gice kigenewe abantu bafite imyaka 18 kuzamura. Konti yawe igaragaza ko utarageza ku myaka 18.';return;}
- $('#datingOptions').hidden=false;
- const {data,error:loadError}=await supabase.from('dating_profiles').select('*').eq('user_id',session.user.id).maybeSingle();
- if(loadError){notify('Ntitwashoboye kuzana imyirondoro yawe.');return;}
+ if(birthDate){const born=new Date(birthDate+'T00:00:00');const now=new Date();age=now.getFullYear()-born.getFullYear();if(now.getMonth()<born.getMonth()||(now.getMonth()===born.getMonth()&&now.getDate()<born.getDate()))age--;}
+ const metadataAge=Number(session.user.user_metadata?.age||0);
+ if(age===null&&metadataAge>=18){
+  const d=new Date();d.setFullYear(d.getFullYear()-metadataAge);
+  birthDate=d.toISOString().slice(0,10);
+  const {error:updateError}=await supabase.from('profiles').update({birth_date:birthDate}).eq('id',session.user.id);
+  if(updateError){console.error(updateError);notify('Ntibyashobotse kwemeza imyaka ya konti yawe.');return;}
+  age=metadataAge;
+ }
+ if(age===null){
+  ageGate.hidden=false;
+  $('#datingAgeForm').onsubmit=async e=>{
+   e.preventDefault();const value=$('#datingBirthDate').value;
+   if(!value){notify('Hitamo itariki wavukiyeho.');return;}
+   const born=new Date(value+'T00:00:00'),today=new Date();
+   let enteredAge=today.getFullYear()-born.getFullYear();
+   if(today.getMonth()<born.getMonth()||(today.getMonth()===born.getMonth()&&today.getDate()<born.getDate()))enteredAge--;
+   if(!Number.isFinite(enteredAge)||enteredAge<18||born>today){notify('Iki gice kigenewe abantu bafite imyaka 18 kuzamura.');return;}
+   const {error:updateError}=await supabase.from('profiles').update({birth_date:value}).eq('id',session.user.id);
+   if(updateError){notify('Ntibyashobotse kubika imyaka. Ongera ugerageze.');return;}
+   const {error:metaError}=await supabase.auth.updateUser({data:{age:enteredAge}});
+   if(metaError)console.warn('Could not update age metadata:',metaError);
+   ageGate.hidden=true;options.hidden=false;await loadDatingProfile(session.user.id);
+  };
+  return;
+ }
+ if(age<18){ageGate.hidden=false;ageGate.innerHTML='<div class="age-gate-icon">18+</div><div><h2>Iki gice kigenewe abantu bakuru</h2><p>Gushaka umukunzi kuri BOHOKA bigenewe abantu bafite imyaka 18 kuzamura.</p></div>';return;}
+ options.hidden=false;
+ await loadDatingProfile(session.user.id);
+}
+async function loadDatingProfile(userId){
+ const {data,error}=await supabase.from('dating_profiles').select('*').eq('user_id',userId).maybeSingle();
+ if(error){console.error(error);notify('Ntitwashoboye kuzana imyirondoro yawe.');return;}
  if(data){
-  $('#datingGender').value=data.gender||'';$('#datingCity').value=data.city||'';$('#datingBio').value=data.bio||'';$('#datingInterests').value=data.interests||'';
+  $('#datingGender').value=data.gender||'';$('#datingCity').value=data.city||data.region||'';$('#datingBio').value=data.bio||'';$('#datingInterests').value=data.interests||'';
   $('#datingPreferredGender').value=data.preferred_gender||'';$('#datingMinAge').value=data.min_age||18;$('#datingMaxAge').value=data.max_age||100;$('#datingPreferredLocation').value=data.preferred_location||'';$('#datingPreferredTraits').value=data.preferred_traits||'';
  }
 }
 document.querySelectorAll('[data-dating-form]').forEach(button=>button.addEventListener('click',async()=>{
  const session=await requireSession();if(!session)return;
- $('#datingOwnPanel').hidden=button.dataset.datingForm!=='own';$('#datingWantedPanel').hidden=button.dataset.datingForm!=='wanted';
  await initDatingArea();
+ if($('#datingOptions').hidden)return;
+ $('#datingOwnPanel').hidden=button.dataset.datingForm!=='own';$('#datingWantedPanel').hidden=button.dataset.datingForm!=='wanted';
  (button.dataset.datingForm==='own'?$('#datingOwnPanel'):$('#datingWantedPanel')).scrollIntoView({behavior:'smooth',block:'start'});
 }));
 async function saveDatingProfile(values,form){
  const session=await requireSession();if(!session)return;
- const meta=session.user.user_metadata||{};const {error}=await supabase.from('dating_profiles').upsert({user_id:session.user.id,display_name:meta.display_name||meta.username||'Umunyamuryango wa BOHOKA',...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ const meta=session.user.user_metadata||{};
+ const {error}=await supabase.from('dating_profiles').upsert({user_id:session.user.id,display_name:meta.display_name||meta.username||'Umunyamuryango wa BOHOKA',...values,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error){console.error(error);notify('Ntibyashobotse kubika umwirondoro. Ongera ugerageze.');return;}
  notify('Umwirondoro wabitswe neza.');form.querySelector('button[type="submit"]').blur();
 }
