@@ -1,9 +1,9 @@
 (async function(){
 async function loadSupabaseLibrary(){
  if(window.supabase?.createClient)return true;
- const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+ const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0','https://unpkg.com/@supabase/supabase-js@2.120.0'];
  for(const src of urls){
-  try{await new Promise((resolve,reject)=>{const script=document.createElement('script');let settled=false;const timeout=setTimeout(()=>{if(settled)return;settled=true;script.remove();reject(new Error('Library timeout'));},2500);script.src=src;script.async=true;script.onload=()=>{if(settled)return;settled=true;clearTimeout(timeout);resolve();};script.onerror=()=>{if(settled)return;settled=true;clearTimeout(timeout);reject(new Error('Library load failed'));};document.head.appendChild(script);});if(window.supabase?.createClient)return true;}catch(_){}
+  try{await new Promise((resolve,reject)=>{const script=document.createElement('script');let settled=false;const timeout=setTimeout(()=>{if(settled)return;settled=true;script.remove();reject(new Error('Library timeout'));},8000);script.src=src;script.async=true;script.onload=()=>{if(settled)return;settled=true;clearTimeout(timeout);resolve();};script.onerror=()=>{if(settled)return;settled=true;clearTimeout(timeout);reject(new Error('Library load failed'));};document.head.appendChild(script);});if(window.supabase?.createClient)return true;}catch(_){}
  }
  return !!window.supabase?.createClient;
 }
@@ -12,7 +12,7 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_eoSRwwJiuk-pEwXI2a6n9Q_OG2qDFGw';
 let supabase=null;
 const supabaseReady=loadSupabaseLibrary().then(()=>{
  const createClient=window.supabase?.createClient;
- if(createClient)supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ if(createClient)supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true}});
  return supabase;
 }).catch(()=>null);
 async function authRest(path,payload){const response=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.msg||data.message||data.error_description||data.error||'Serivisi yo kwinjira yanze.');error.status=response.status;error.code=data.code||data.error_code;throw error;}return data;}
@@ -399,7 +399,7 @@ const originalRefreshAuthButtons=refreshAuthButtons;
 refreshAuthButtons=function(session){originalRefreshAuthButtons(session);if(session){refreshRealtime();}else{liveChannels.forEach(c=>supabase?.removeChannel(c));liveChannels=[];updateBadges(0);}};
 document.querySelector('.search-btn').addEventListener('click',()=>{const term=window.prompt('Shakisha inkuru kuri BOHOKA:');if(!term)return;const q=term.toLocaleLowerCase();let found=0;document.querySelectorAll('.social-post').forEach(post=>{const match=post.textContent.toLocaleLowerCase().includes(q);post.hidden=!match;if(match)found++;});notify(found?found+' inkuru zabonetse.':'Nta nkuru ihuye n’icyo washakishije.');});
 
-supabaseReady.then(client=>{if(client){client.auth.onAuthStateChange((_event,session)=>refreshAuthButtons(session));client.auth.getSession().then(({data})=>refreshAuthButtons(data.session)).catch(()=>refreshAuthButtons(null));}else{refreshAuthButtons(null);$('#authMessage').textContent='Serivisi yo kwinjira ntiri kuboneka. Reba internet wongere ugerageze.';}});
+supabaseReady.then(client=>{if(client){client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{try{refreshAuthButtons(session);}catch(err){console.error('BOHOKA auth state error:',err);refreshAuthButtons(null);}},0);});}else{refreshAuthButtons(null);$('#authMessage').textContent='Serivisi yo kwinjira ntiri kuboneka. Reba internet wongere ugerageze.';}});
 loadStories();loadQuestions();loadSocialFeed();
 
 const installAppButton=$('#installAppBtn');
