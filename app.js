@@ -435,5 +435,5 @@ window.addEventListener('appinstalled',()=>{
  notify('BOHOKA yashyizwe muri telefoni neza!');
 });
 
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=57',{updateViaCache:'none'}).catch(()=>{}));
 })();
