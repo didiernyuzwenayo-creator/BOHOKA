@@ -485,3 +485,15 @@ body.auth-locked #authDialog .close{display:none}
 body.auth-pending>*:not(#authDialog){display:revert!important}
 body.auth-pending::before{content:"";position:fixed;inset:0;background:rgba(16,44,37,.72);z-index:9998;pointer-events:auto}
 body.auth-pending #authDialog{z-index:9999}
+
+
+/* v52 emergency startup recovery: never hide the entire BOHOKA page while auth initializes. */
+body.auth-locked,body.auth-pending{overflow:auto!important;background:#fbf8f1!important;color:#20312e!important}
+body.auth-locked>*:not(#authDialog),body.auth-pending>*:not(#authDialog){display:revert!important;visibility:visible!important}
+body.auth-locked #authDialog,body.auth-pending #authDialog,#authDialog[open]{
+ display:block!important;visibility:visible!important;position:fixed!important;inset:50% auto auto 50%!important;
+ transform:translate(-50%,-50%)!important;width:min(440px,calc(100vw - 28px))!important;
+ max-height:88vh!important;overflow:auto!important;margin:0!important;background:#fff!important;color:#20312e!important;
+ z-index:99999!important;opacity:1!important;box-shadow:0 25px 90px #102c2555!important
+}
+body.auth-locked #authDialog::backdrop,body.auth-pending #authDialog::backdrop,#authDialog[open]::backdrop{background:#102c25e8!important}
