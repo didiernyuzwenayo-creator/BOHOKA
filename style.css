@@ -480,3 +480,8 @@ body.auth-locked #authDialog .close{display:none}
 .dating-match-row img{width:42px;height:42px;border-radius:50%;object-fit:cover}
 .dating-match-row small{display:block;color:#718078}
 @media(max-width:560px){.dating-discover-head{align-items:stretch;flex-direction:column}.dating-discover-head .btn{width:100%}.dating-candidate-card{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:10px}.dating-candidate-photo{width:88px;height:110px}.dating-candidate-actions{flex-direction:column}.dating-candidate-actions button{width:100%}}
+
+/* v50: keep BOHOKA visible while authentication is initializing; avoid a blank/dark screen if JS or the CDN is slow. */
+body.auth-pending>*:not(#authDialog){display:revert!important}
+body.auth-pending::before{content:"";position:fixed;inset:0;background:rgba(16,44,37,.72);z-index:9998;pointer-events:auto}
+body.auth-pending #authDialog{z-index:9999}
