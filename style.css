@@ -499,3 +499,10 @@ body.auth-locked>*:not(#authDialog),body.auth-pending>*:not(#authDialog){display
 #authDialog[open]{display:block!important;visibility:visible!important;position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100vw - 28px))!important;max-height:88vh!important;overflow:auto!important;margin:0!important;background:#fff!important;color:#20312e!important;z-index:2147483647!important;opacity:1!important;box-shadow:0 25px 90px #102c2555!important}
 #authDialog::backdrop{background:rgba(16,44,37,.72)!important}
 body.auth-locked #authDialog .close{display:none!important}
+
+/* BOHOKA startup safety v57: keep the page readable if the auth dialog fails on mobile. */
+html,body{min-height:100%;background:#f1f4f2;color:#20312e}
+body.auth-locked,body.auth-pending{overflow:auto!important;background:#f1f4f2!important;color:#20312e!important}
+body.auth-locked>*:not(#authDialog),body.auth-pending>*:not(#authDialog){display:revert!important;visibility:visible!important;opacity:1!important}
+#authDialog[open]{display:block!important;visibility:visible!important;position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100vw - 28px))!important;max-height:88dvh!important;overflow:auto!important;margin:0!important;padding:26px!important;background:#fff!important;color:#20312e!important;z-index:2147483647!important;opacity:1!important;border:0!important;border-radius:20px!important;box-shadow:0 20px 70px #102c2540!important}
+#authDialog::backdrop{background:rgba(16,44,37,.38)!important}
