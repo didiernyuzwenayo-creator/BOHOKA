@@ -1,4 +1,4 @@
-const CACHE='bohoka-static-v56';
+const CACHE='bohoka-static-v57';
 const ASSETS=['./','./index.html','./style.css','./app.js','./manifest.json','./icon.svg'];
 
 self.addEventListener('install',event=>{
