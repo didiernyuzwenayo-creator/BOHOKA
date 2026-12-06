@@ -458,12 +458,6 @@ body{background:#f1f4f2}
 #topic-dating .choice-group label:has(input:checked){border-color:#c77f99;background:#fff3f7;color:#71334e}
 @media(max-width:650px){#topic-dating .choice-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}#topic-dating .choice-group label{font-size:12px;padding:8px 7px}}
 
-/* v44: mandatory account entry before BOHOKA content */
-body.auth-locked,body.auth-pending{overflow:hidden}
-body.auth-locked>*:not(#authDialog),body.auth-pending>*:not(#authDialog){display:none!important}
-body.auth-locked #authDialog,body.auth-pending #authDialog{display:block;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));max-height:88vh;overflow:auto;margin:0;border:1px solid #e2ebe5;border-radius:24px;padding:26px;background:#fff;box-shadow:0 25px 90px #102c2555;z-index:9999}
-body.auth-locked #authDialog::backdrop,body.auth-pending #authDialog::backdrop{background:#102c25e8}
-body.auth-locked #authDialog .close{display:none}
 .dating-discover{margin:20px 0;padding:22px}
 .dating-discover-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .dating-discover-head h2{margin:2px 0 6px}
@@ -497,3 +491,11 @@ body.auth-locked #authDialog,body.auth-pending #authDialog,#authDialog[open]{
  z-index:99999!important;opacity:1!important;box-shadow:0 25px 90px #102c2555!important
 }
 body.auth-locked #authDialog::backdrop,body.auth-pending #authDialog::backdrop,#authDialog[open]::backdrop{background:#102c25e8!important}
+
+
+/* BOHOKA login overlay: never hide the entire page while auth initializes. */
+body.auth-locked,body.auth-pending{overflow:hidden!important}
+body.auth-locked>*:not(#authDialog),body.auth-pending>*:not(#authDialog){display:revert!important;visibility:visible!important}
+#authDialog[open]{display:block!important;visibility:visible!important;position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(440px,calc(100vw - 28px))!important;max-height:88vh!important;overflow:auto!important;margin:0!important;background:#fff!important;color:#20312e!important;z-index:2147483647!important;opacity:1!important;box-shadow:0 25px 90px #102c2555!important}
+#authDialog::backdrop{background:rgba(16,44,37,.72)!important}
+body.auth-locked #authDialog .close{display:none!important}
